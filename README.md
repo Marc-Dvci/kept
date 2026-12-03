@@ -1,8 +1,8 @@
 # Kept: customer promises tied to the Jira work that delivers them
 
-[![Watch the 2:22 film: Kept on a live Jira site](docs/images/film-thumbnail.jpg)](https://youtu.be/AAQpIiXthYw)
+[![Watch the 2:36 film: Kept on a live Jira site](docs/images/film-thumbnail.jpg)](https://youtu.be/ZuLf4KeOSR4)
 
-**[Watch the film on YouTube (2:22)](https://youtu.be/AAQpIiXthYw)**
+**[Watch the film on YouTube (2:36)](https://youtu.be/ZuLf4KeOSR4)**
 
 [![CI](https://github.com/Marc-Dvci/kept/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/kept/actions/workflows/ci.yml) ![Unit tests](https://img.shields.io/badge/unit_tests-131_passing-27735c) ![Cases](https://img.shields.io/badge/forecast_cases-36%2F36-27735c) ![Coverage](https://img.shields.io/badge/decision_core_coverage-92%25_lines-27735c) ![Licence](https://img.shields.io/badge/licence-MIT-24262c) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 
