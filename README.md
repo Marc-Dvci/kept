@@ -84,9 +84,7 @@ November.
 Customers rarely hear first. In a Gartner survey of more than 6,000 customers, only 13% reported receiving any type
 of proactive customer service, and proactive service results in a full point increase in Net Promoter Score
 ([Gartner, October 2020](https://www.gartner.com/en/newsroom/press-releases/2020-10-19-gartner-says-organizations-need-to-move-from-a-reacti)).
-A later Gartner survey of more than 4,800 customers found that proactive service raises a customer's value
-enhancement score by 9% ([CX Today on Gartner](https://www.cxtoday.com/loyalty-management/gartner-research-flawed-proactive-customer-service-does-more-harm-than-good)),
-and that 82% of B2B customers contact the company after receiving proactive outreach
+A later Gartner survey found that 82% of B2B customers contact the company after receiving proactive outreach
 ([destinationCRM on Gartner](https://www.destinationcrm.com/Articles/CRM-Insights/Insight/Consumers-Do-Contact-Customer-Service-After-Proactive-Outreach-152779.aspx)),
 so the message has to say exactly which promise moved and to when.
 
