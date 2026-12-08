@@ -39,6 +39,35 @@ const normalized = (s: unknown): string => {
     throw new Error("Jira supplied an invalid observation timestamp");
   return new Date(s).toISOString();
 };
+/**
+ * Jira links for people. Forge calls Jira through the api.atlassian.com gateway, so a response's
+ * `self` names the gateway, not the site. The site's own address comes from serverInfo, looked up
+ * once per site and cached by that site's cloud ID, so installations never share a value.
+ */
+const siteBases = new Map<string, Promise<string>>();
+export async function webBase(self: string): Promise<string> {
+  const u = new URL(self);
+  const cloud = u.pathname.match(/^\/ex\/jira\/([0-9a-f-]{36})\//i)?.[1];
+  if (u.hostname !== "api.atlassian.com" || !cloud) return u.origin;
+  if (!siteBases.has(cloud))
+    siteBases.set(
+      cloud,
+      (async () => {
+        const r = await api.asApp().requestJira(route`/rest/api/3/serverInfo`);
+        const base = r.ok
+          ? ((await r.json()) as { baseUrl?: string }).baseUrl
+          : undefined;
+        if (!base || !/^https:\/\/[^/]+$/.test(base.replace(/\/$/, "")))
+          throw new Error("The site address is unavailable");
+        return base.replace(/\/$/, "");
+      })().catch((error) => {
+        siteBases.delete(cloud);
+        throw error;
+      }),
+    );
+  return siteBases.get(cloud)!;
+}
+
 export async function readWork(
   key: string,
   now: string,
@@ -143,7 +172,7 @@ export async function readWork(
     .sort(
       (a, b) => Date.parse(b.endDate ?? "") - Date.parse(a.endDate ?? ""),
     )[0];
-  const web = new URL(b.self).origin;
+  const web = await webBase(b.self);
   return workSchema.parse({
     key,
     title: f.summary,
@@ -224,7 +253,7 @@ export async function readSource(
   if (!metadata.ok)
     throw new Error("The source comment's current metadata is unavailable");
   const m = (await metadata.json()) as Record<string, any>;
-  const base = new URL(m.self).origin;
+  const base = await webBase(m.self);
   const source = sourceSchema.parse({
     id: String(b.id),
     issueKey: key,
