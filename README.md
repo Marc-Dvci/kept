@@ -4,11 +4,12 @@
 
 **[Watch the film on YouTube (2:36)](https://youtu.be/ZuLf4KeOSR4)**
 
-[![CI](https://github.com/Marc-Dvci/kept/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/kept/actions/workflows/ci.yml) ![Unit tests](https://img.shields.io/badge/unit_tests-131_passing-27735c) ![Cases](https://img.shields.io/badge/forecast_cases-36%2F36-27735c) ![Coverage](https://img.shields.io/badge/decision_core_coverage-92%25_lines-27735c) ![Licence](https://img.shields.io/badge/licence-MIT-24262c) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
+[![CI](https://github.com/Marc-Dvci/kept/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/kept/actions/workflows/ci.yml) ![Unit tests](https://img.shields.io/badge/unit_tests-157_passing-27735c) ![Cases](https://img.shields.io/badge/forecast_cases-36%2F36-27735c) ![Coverage](https://img.shields.io/badge/decision_core_coverage-92%25_lines-27735c) ![Licence](https://img.shields.io/badge/licence-MIT-24262c) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 
 **Kept turns the dates that support agents promise in Jira Service Management replies into tracked commitments,
 ties each one to the Jira work and release that must deliver it, and alerts the owner when a release moves, so the
-customer hears it from support before the date passes.**
+customer hears it from support before the date passes.** The Kept agent in Rovo, and any coding agent over MCP,
+finds those promises, previews a release move before anyone makes it, and drafts the customer update.
 
 In the audits I worked on, every commitment needed an owner, a source and evidence that it was met. Kept gives
 each customer promise all three.
@@ -17,19 +18,20 @@ each customer promise all three.
 |---|---|
 | Install | [Installation link](https://developer.atlassian.com/console/install/ed824ee8-f311-4683-b5da-5d5785e7ffd5?signature=AYABeM1oVtCN1GL620ym%2B%2BxFbv8AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB8LWZAhiaPTac7g8FRIuYLwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDA%2BHFVjt7tgKXtBXdwIBEIA7c7aIwMQnOLf7NxdEZLV8UBbfEkE4inFdgDTtgfvFw6x3lFgg%2B3MB1Yp1hNjQB8wyZCr%2BAZ4an5OGPkgAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFsBbXC6iYHvJFHdb%2F5oH%2FuAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMmLL6AuBEWBuXeTGWAgEQgDv0ZFgqAoX8ui6fxdu%2BgHgoxG%2FraAFVlCvXOgBSqnA5c2Yc%2F8%2BOs%2FtZp1oMeukg1BzaJlCZtcH7ps%2FeqwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEATzfL5izvFttq61wiDDEC80AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwTwKviBDE6gvt6iGUCARCAO8%2FNE3QrkwPk8OZTywFeqtpfQriJLARZuX3FBNEwx%2FzlIPEVNNsuoI1elOmwiL%2F%2B6CqB5M7MMxnmtIsbAgAAAAAMAAAQAAAAAAAAAAAAAAAAAB1mNn6Vvd%2BeeuZN0mMQWjb%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLTDT0MHszz3H9VEW3JlBZwDRkl%2FfQchBGdqoS0HwSfPvYrJqy495Y845dqDY2q88REafTvT%2B9Q34PiZSfz5GYqrA4%3D&product=jira) (Jira Service Management and Jira) |
 | Track | Codegeist 2026 · Apps for Business Teams |
-| Bonus | Best Teamwork Graph integration |
-| Built with | Forge (Custom UI, resolvers, triggers, KVS custom entities, `graph:connector`), Jira Service Management, Jira, Teamwork Graph, TypeScript, React, Temporal |
-| Headline result | On the live site, moving the Atlas 2.8 release date in Jira recorded four owner alerts in Kept within 21 s; confirming a promise from a real JSM reply takes 5.0 s; 36 of 36 labelled forecast cases |
+| Bonus | Best Agents (lead), Best app with Atlassian MCP, Best Teamwork Graph integration |
+| Built with | Forge (Custom UI, resolvers, triggers, KVS custom entities, `graph:connector`, `rovo:agent`, `rovo:skill`, five `action` modules, `rovo:mcp`), Jira Service Management, Jira, Rovo, Teamwork Graph, TypeScript, React, Temporal |
+| Runs on Atlassian | Eligible: no outbound calls and no server of its own, so every record stays on the Atlassian platform |
+| Headline result | On the live site, moving the Atlas 2.8 release date in Jira recorded four owner alerts in Kept 13.0 to 21.3 s later; the Kept agent in Rovo previews that move by name before anyone makes it; 36 of 36 labelled forecast cases |
 
 ## For judges
 
 | Criterion | Where to look |
 |---|---|
-| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/kept/blob/v1.0.0/manifest.yml) (issue panel, global page, two admin pages, triggers on issue, comment, version and sprint events, KVS custom entities, Teamwork Graph connector), [`src/index.ts`](https://github.com/Marc-Dvci/kept/blob/v1.0.0/src/index.ts) resolvers, [`src/forge/`](https://github.com/Marc-Dvci/kept/blob/v1.0.0/src/forge) (access, Jira and JSM, events, storage, graph, demo), [live run](#run-live) |
-| Design | [See it work](#see-it-work), [the app](https://github.com/Marc-Dvci/kept/blob/v1.0.0/src/frontend/main.tsx) |
+| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/kept/blob/v1.1.0/manifest.yml) (issue panel, global page, two admin pages, triggers on issue, comment, version and sprint events, KVS custom entities, Teamwork Graph connector), [`src/index.ts`](https://github.com/Marc-Dvci/kept/blob/v1.1.0/src/index.ts) resolvers, [`src/forge/`](https://github.com/Marc-Dvci/kept/blob/v1.1.0/src/forge) (access, Jira and JSM, events, storage, graph, demo), [the agent's tools](https://github.com/Marc-Dvci/kept/blob/v1.1.0/src/core/agent.ts), [live run](#run-live), [agent and MCP, live](#the-kept-agent-live) |
+| Design | [See it work](#see-it-work), [the app](https://github.com/Marc-Dvci/kept/blob/v1.1.0/src/frontend/main.tsx) |
 | Potential impact | [The problem](#the-problem): only 13% of customers reported receiving any proactive customer service |
-| Innovation | [How it works](#how-it-works): promises captured from the agent's own words, tied to Jira releases, re-assessed by Jira's own events |
-| Presentation | [Evidence](#evidence), [claims](#claims), [sources](https://github.com/Marc-Dvci/kept/blob/v1.0.0/docs/SOURCES.md) |
+| Innovation | [How it works](#how-it-works): promises captured from the agent's own words, tied to Jira releases, re-assessed by Jira's own events, and a Rovo agent that previews a release move before it happens |
+| Presentation | [Evidence](#evidence), [claims](#claims), [sources](https://github.com/Marc-Dvci/kept/blob/v1.1.0/docs/SOURCES.md) |
 
 ## See it work
 
@@ -57,6 +59,13 @@ same site.
    record. Connect the Teamwork Graph connector in admin.atlassian.com (**Connected apps > Kept > View app
    details > Connections**) and click **Sync demo promises to Teamwork Graph** in **Workspace settings**. **Reset
    the demo** plays the scenario again; promises confirmed from your own requests keep their sources and plans.
+8. On a site with Rovo, click **Ask Rovo**, then the agent selector, **Browse agents**, and **Chat** on **Kept**.
+   Ask "Which customer promises are at risk right now?", "What happens to our promises if Atlas 2.8 moves a
+   week?", "Find the commitments in support request SUP-9." (Rovo asks you to confirm before Kept queues the
+   replies) and "Draft the update for Juniper."
+9. For coding agents over MCP, an organisation admin turns on **Expose tools to MCP-compatible apps** in
+   admin.atlassian.com (**Connected apps > Kept > View app details**). The endpoint is
+   `https://mcp.atlassian.com/forge/ed824ee8-f311-4683-b5da-5d5785e7ffd5`.
 
 Full steps: [docs/SETUP.md](docs/SETUP.md).
 
@@ -108,6 +117,10 @@ release dates decide whether they are kept.
   date, with owners and customers renewing within 60 days.
 - **Closed by evidence.** Jira Done does not close a promise. Customer delivery needs a time, an evidence link and
   a note; an agreed new date keeps the original date and its outcome in the history.
+- **Asked in Rovo or over MCP.** The Kept agent has five tools: find promises by customer, work item or status;
+  explain one promise; review a customer's promises with a draft update; preview a release move by name; and
+  capture the commitments in a support request into the Capture inbox. The same five tools reach coding agents
+  over the Atlassian MCP server. Every tool runs as the caller, and the rule engine decides every status.
 - **In the graph.** The demo promises sync to Teamwork Graph through a Forge graph connector, with the customer,
   date, linked work and source link. Promises confirmed from live customer replies stay in Forge storage, under Jira
   permissions.
@@ -122,14 +135,16 @@ Code computes every proposal, state and alert. There is no model in the decision
 | Jira | `jira:issuePanel`, `jira:globalPage`, two `jira:adminPage` modules; releases, sprints, Flagged field; `mypermissions` on every read and write | The plan that decides the promise lives in Jira |
 | Forge | Custom UI and resolvers as the user; triggers on `avi:jira:updated:version`, `avi:jira:released:version`, sprint, issue and comment events; KVS custom entities `promise` and `work` with conditional transactions | No server of my own; Jira's events drive the alerts |
 | Teamwork Graph | `graph:connector` with a connection-change function; `setObjects` for the demo promises as `atlassian:document` objects | Customer commitments sit beside the work in the organisation's graph |
+| Rovo | `rovo:agent` Kept with five `action` modules and the `promise-review` `rovo:skill`; capture is a `CREATE` action, so Rovo asks the person to confirm it | Support and engineering ask about promises in plain words, in the products they already use |
+| Atlassian MCP server | `rovo:mcp` exposes the same five tools at `mcp.atlassian.com/forge/<appId>` | A coding agent can check which customer promises depend on a work item before it moves the work |
 
 ## Evidence
 
 | Check | Result | Reproduce |
 |---|---|---|
 | Labelled forecast cases | 36/36: 24 written before the engine, 12 kept apart until it was complete | `npm run eval` |
-| Unit tests: capture, forecast, ledger, access, Jira adapter, events, graph, drafts | 131 passing, in random order | `npm test` |
-| Decision core coverage (`src/core`) | 91.6 % of lines, 86.3 % of branches | `npm run coverage` |
+| Unit tests: capture, forecast, ledger, access, Jira adapter, events, graph, drafts, agent tools | 157 passing, in random order | `npm test` |
+| Decision core coverage (`src/core`) | 91.6 % of lines, 85.8 % of branches | `npm run coverage` |
 | Browser workflows on the replay, with axe-core accessibility checks | 15 passing | `npm run test:browser` |
 | Type check, production build, Forge manifest validation | clean | `npm run audit` |
 
@@ -150,6 +165,20 @@ Production install on marc-dvci.atlassian.net, 16 November 2026: software projec
 
 ![Kept in the Atlassian developer console: deployed to production, one installation, sharing on](docs/images/developer-console.png)
 
+### The Kept agent, live
+
+Production build 4.15.0 on a Forge demo site with Rovo, 8 December 2026, after **Load the demo**.
+
+| Asked | Tool | Result | Time |
+|---|---|---|---|
+| "Which customer promises are at risk right now?" (Rovo chat) | `kept-find` | One promise, Juniper's single sign-on, with the original words, the source request and both reasons | |
+| "What happens to our promises if Atlas 2.8 moves a week?" (Rovo chat) | `kept-preview` | Atlas 2.8 from 12 to 19 December: 3 promises newly at risk, 3 customers renewing within 60 days | |
+| "Find the commitments in support request SUP-9." (Rovo chat) | `kept-capture` | Rovo asked for confirmation; the 12 December commitment was queued in the Capture inbox | |
+| "Draft the update for Juniper." (Rovo chat) | | A factual draft per promise, with the owner named as the person who sends it | |
+| MCP `initialize`, `tools/list` (OAuth 2.1 with PKCE, Streamable HTTP) | | Five tools listed | 116 ms, 668 ms |
+| MCP `tools/call` `kept-find` `{"state": "At risk"}` | `kept-find` | The same promise and reasons as in Rovo | 6.2 s |
+| MCP `tools/call` `kept-preview` `{"release": "Atlas 2.8", "days": 7}` | `kept-preview` | The same release move as in Rovo | 5.6 s |
+
 ## Claims
 
 | Claim | Code | Test |
@@ -169,6 +198,10 @@ Production install on marc-dvci.atlassian.net, 16 November 2026: software projec
 | Writes need Edit Issues | `src/forge/access.ts` | "separately checks Edit Issues permission" |
 | An agreed change keeps the original date | `src/core/ledger.ts` | "retains the original commitment and customer agreement" |
 | The evidence bundle verifies without the app | `scripts/verify-bundle.mjs` | "supports independent Node-only verification against a retained digest" |
+| The agent's tools take the caller from the invocation, never from the inputs | `src/forge/invocation.ts` | `invocation.test.ts` "never takes the caller from the inputs" |
+| A release named in chat previews the whole release | `src/core/agent.ts` | `agent.test.ts` "previews the whole release, not one item, when moved by name" |
+| Captured replies wait for a person | `src/index.ts` capture tool, `manifest.yml` `actionVerb: CREATE` | `agent.test.ts` "finds a dated commitment and flags a release name and a quarter for review" |
+| Links open the site, not the API gateway | `src/forge/jira.ts` `webBase` | `links.test.ts` |
 
 ## Quickstart
 

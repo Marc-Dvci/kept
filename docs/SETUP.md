@@ -106,6 +106,30 @@ date, the linked Jira work and the source link, and checks each item's ingestion
 visible across the workspace, so promises confirmed from live customer replies stay in Forge storage under Jira
 permissions.
 
+## The Kept agent in Rovo
+
+On a site with Rovo, click **Ask Rovo** in the top bar, open the agent selector, choose **Browse agents** and click
+**Chat** on **Kept**. The agent has five tools:
+
+| Tool | What it does |
+|---|---|
+| `kept-find` | Finds promises by customer name, work item or request key, or status. Opened from a work item, it uses that item. |
+| `kept-evidence` | Explains one promise: original words, agreed and original dates, the work and its plan, delivery evidence. |
+| `kept-at-risk` | Reviews every promise of one customer and drafts a factual update for each. |
+| `kept-preview` | Previews a release move by release name and days, or an exact date, before anyone makes it. |
+| `kept-capture` | Reads a support request's approved public replies and queues each dated commitment in the Capture inbox. Rovo asks you to confirm before it runs. |
+
+After **Load the demo**, try: "Which customer promises are at risk right now?", "What happens to our promises if
+Atlas 2.8 moves a week?", "Find the commitments in support request SUP-9." and "Draft the update for Juniper."
+
+## Kept over MCP
+
+An organisation admin turns on **Expose tools to MCP-compatible apps** in admin.atlassian.com: **Connected apps >
+Kept > View app details**, under Tools. MCP clients then connect to
+`https://mcp.atlassian.com/forge/ed824ee8-f311-4683-b5da-5d5785e7ffd5` with OAuth 2.1 and see the same five tools.
+For example, with Claude Code: `claude mcp add --transport http kept https://mcp.atlassian.com/forge/ed824ee8-f311-4683-b5da-5d5785e7ffd5`,
+then `/mcp` to sign in.
+
 ## Permissions
 
 Every read runs as the signed-in user and returns a promise only when the user can see its source request and every
