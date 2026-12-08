@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { Temporal } from "@js-temporal/polyfill";
 import { assess } from "./forecast";
 import { propose } from "./capture";
 import {
   issueKey,
+  date,
   timezone,
   RULE_VERSION,
   STATES,
@@ -194,4 +196,73 @@ export function namedWork(sources: Source[]) {
       sources.flatMap((s) => s.body.match(/\b[A-Z][A-Z0-9_]*-\d+\b/g) ?? []),
     ),
   ].slice(0, 20);
+}
+
+/**
+ * Turns "move Atlas 2.8 by a week" into the work item and date the preview needs. The release is
+ * matched by name among the open releases of the visible promises' work; the new date is the
+ * release's current date plus the given days (7 by default), unless an exact date is given.
+ */
+export function resolveMove(
+  works: Work[],
+  input: Record<string, unknown>,
+): {
+  workKey: string;
+  releaseOn: string;
+  release: string;
+  from: string | null;
+} {
+  const text = (v: unknown) =>
+    typeof v === "string" && v.trim() ? v.trim() : undefined;
+  const open = (w: Work) =>
+    w.versions.filter((v) => !v.released && !v.archived);
+  const name = text(input.release)?.toLowerCase();
+  const key = text(input.workKey)?.toUpperCase();
+  let target: Work | undefined;
+  let version: Work["versions"][number] | undefined;
+  if (key) {
+    target = works.find((w) => w.key === issueKey.parse(key));
+    if (!target)
+      throw new Error(`${key} is not delivery work behind a visible promise.`);
+    version =
+      open(target).find((v) => !name || v.name.toLowerCase() === name) ??
+      open(target)[0];
+  } else if (name) {
+    const matches = works
+      .filter((w) => open(w).some((v) => v.name.toLowerCase() === name))
+      .sort((a, b) => a.key.localeCompare(b.key));
+    target = matches[0];
+    version = target && open(target).find((v) => v.name.toLowerCase() === name);
+  }
+  if (!target || !version) {
+    const known = [
+      ...new Set(works.flatMap((w) => open(w).map((v) => v.name))),
+    ].sort();
+    throw new Error(
+      `Name a release or a work item. Open releases behind visible promises: ${known.join(", ") || "none"}.`,
+    );
+  }
+  const exact = text(input.releaseOn);
+  const days =
+    input.days === undefined || input.days === null || input.days === ""
+      ? 7
+      : Number(input.days);
+  if (!Number.isInteger(days) || days < -365 || days > 365)
+    throw new Error("days must be a whole number between -365 and 365.");
+  let releaseOn: string;
+  if (exact) releaseOn = date.parse(exact);
+  else if (version.releaseOn)
+    releaseOn = Temporal.PlainDate.from(version.releaseOn)
+      .add({ days })
+      .toString();
+  else
+    throw new Error(
+      `${version.name} has no release date yet. Give the proposed date as YYYY-MM-DD.`,
+    );
+  return {
+    workKey: target.key,
+    releaseOn,
+    release: version.name,
+    from: version.releaseOn,
+  };
 }

@@ -10,9 +10,10 @@ allowed-tools: kept-find kept-at-risk kept-evidence kept-preview kept-capture
    and, if it changed, the original date, and list each reason the status has. To review every
    promise of one customer at once, with a follow-up draft for each, call kept-at-risk with the
    customer ID that kept-find returned.
-3. For a proposed release move, call kept-preview with a work item on that release and the proposed
-   date (YYYY-MM-DD). Report the promises newly at risk, the customers in scope and the customers
-   renewing within 60 days, before anyone makes the move.
+3. For a proposed release move, call kept-preview with the release name and the days to move it
+   (7 for a week), or an exact date (YYYY-MM-DD). Report the release's current and proposed dates,
+   the promises newly at risk, the customers in scope and the customers renewing within 60 days,
+   before anyone makes the move.
 4. The customer's agreed date is the obligation; a release or sprint date is the plan. A work item
    marked Done is not delivery: only recorded customer delivery makes a promise Kept.
 5. To capture promises from a support request, call kept-capture with its key. List each commitment

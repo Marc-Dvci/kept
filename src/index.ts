@@ -40,6 +40,7 @@ import {
   findPromises,
   commitmentsIn,
   namedWork,
+  resolveMove,
 } from "./core/agent";
 import { propose } from "./core/capture";
 import { customerDraft } from "./core/draft";
@@ -356,21 +357,24 @@ async function evidenceTool(payload: { promiseId: string }, context: Context) {
     draft: customerDraft(record.data, works, now),
   };
 }
-async function previewTool(
-  payload: { workKey: string; releaseOn: string },
-  context: Context,
-) {
-  const key = issueKey.parse(payload.workKey);
-  await readable(key, context);
+async function previewTool(payload: Record<string, unknown>, context: Context) {
   const records = await visible(context);
   const now = new Date().toISOString();
   const works = await observations(records, now);
-  return preview(
-    records.map((r) => r.data),
-    works,
-    { workKey: key, releaseOn: date.parse(payload.releaseOn) },
-    now,
-  );
+  const move = resolveMove(works, payload ?? {});
+  await readable(move.workKey, context);
+  return {
+    release: move.release,
+    currentReleaseOn: move.from,
+    proposedReleaseOn: move.releaseOn,
+    viaWorkItem: move.workKey,
+    ...preview(
+      records.map((r) => r.data),
+      works,
+      { workKey: move.workKey, releaseOn: move.releaseOn },
+      now,
+    ),
+  };
 }
 
 /** The work item or request the agent was opened from, when Rovo passes one. */

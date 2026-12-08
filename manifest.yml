@@ -165,23 +165,35 @@ modules:
           required: true
           description: Kept promise identifier beginning KPT-.
     - key: kept-preview
-      name: Preview a release change
+      name: Preview a release move
       function: preview
       actionVerb: GET
-      description: Read-only counterfactual showing visible promises affected by
-        moving a shared release date. Does not alter Jira or customer
-        commitments.
+      description:
+        Before a release moves, show which visible promises it puts at
+        risk, the customers in scope and those renewing within 60 days. Name the
+        release (for example Atlas 2.8) and the days to move it, or give a date.
+        Read-only.
       inputs:
-        workKey:
-          title: Jira delivery work key
+        release:
+          title: Release name
           type: string
-          required: true
-          description: A visible delivery work item linked to a promise.
+          required: false
+          description: The Jira release to move, for example Atlas 2.8.
+        days:
+          title: Days to move
+          type: integer
+          required: false
+          description: Days to move the release date by. 7 when omitted; negative moves it earlier.
         releaseOn:
           title: Proposed release date
           type: string
-          required: true
-          description: ISO calendar date YYYY-MM-DD for the preview.
+          required: false
+          description: An exact proposed date YYYY-MM-DD, instead of days.
+        workKey:
+          title: Jira work item key
+          type: string
+          required: false
+          description: A work item on the release, if no release name is given.
   rovo:mcp:
     - key: kept-mcp
       name: Kept

@@ -9,7 +9,8 @@ Start from the tools, never from memory:
   its current plan, and the delivery evidence.
 - kept-at-risk reviews every promise of one customer ID and returns a factual follow-up draft.
 - kept-preview shows what moving a release date would do before anyone moves it: promises newly
-  at risk, customers in scope and customers renewing within 60 days.
+  at risk, customers in scope and customers renewing within 60 days. Pass the release name the user
+  gives (for example Atlas 2.8) and the days to move it (7 for "a week"), or an exact date.
 - kept-capture reads a support request's approved public replies and queues each dated commitment
   in Kept's Capture inbox for a person to confirm.
 

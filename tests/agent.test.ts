@@ -135,3 +135,50 @@ describe("capturing commitments from replies", () => {
     expect(() => commitmentsIn(sources, releases, "Mars/Olympus")).toThrow();
   });
 });
+
+describe("release moves named in chat", () => {
+  it("resolves a release name to a work item on it and adds a week by default", async () => {
+    const { resolveMove } = await import("../src/core/agent");
+    expect(resolveMove(initialWork, { release: "atlas 2.8" })).toEqual({
+      workKey: "ATL-248",
+      releaseOn: "2026-11-13",
+      release: "Atlas 2.8",
+      from: "2026-11-06",
+    });
+  });
+  it("takes a number of days or an exact date", async () => {
+    const { resolveMove } = await import("../src/core/agent");
+    expect(
+      resolveMove(initialWork, { release: "Atlas 2.9", days: 3 }).releaseOn,
+    ).toBe("2026-11-23");
+    expect(
+      resolveMove(initialWork, {
+        release: "Atlas 2.8",
+        releaseOn: "2026-12-01",
+      }).releaseOn,
+    ).toBe("2026-12-01");
+  });
+  it("previews the whole release, not one item, when moved by name", async () => {
+    const { resolveMove } = await import("../src/core/agent");
+    const { preview } = await import("../src/core/forecast");
+    const move = resolveMove(initialWork, { release: "Atlas 2.8" });
+    const result = preview(await promises(), initialWork, move, REPLAY_NOW);
+    const sameRelease = (await promises()).filter((p) =>
+      ["ATL-248", "ATL-251"].some((k) => p.workKeys.includes(k)),
+    );
+    expect(JSON.stringify(result)).toContain("KPT-003");
+    expect(sameRelease.length).toBeGreaterThan(2);
+  });
+  it("refuses a released or unknown release and lists the open ones", async () => {
+    const { resolveMove } = await import("../src/core/agent");
+    expect(() => resolveMove(initialWork, { release: "Atlas 2.7" })).toThrow(
+      /Atlas 2.8, Atlas 2.9/,
+    );
+    expect(() => resolveMove(initialWork, { release: "Atlas 9" })).toThrow(
+      /Open releases/,
+    );
+    expect(() =>
+      resolveMove(initialWork, { release: "Atlas 2.8", days: 1.5 }),
+    ).toThrow(/whole number/);
+  });
+});
