@@ -20,6 +20,7 @@ import {
   validatePerson,
 } from "./forge/jira";
 import * as store from "./forge/store";
+import { safely } from "./forge/invocation";
 import { sync } from "./forge/graph";
 import { sourceReferences, rememberSource } from "./forge/events";
 import { loadDemo, resetDemo } from "./forge/demo";
@@ -331,10 +332,7 @@ resolver.define("syncGraph", async (req: Request) => {
 });
 export const handler = resolver.getDefinitions();
 
-export async function promisesAtRisk(
-  payload: { customerId: string },
-  context: Context,
-) {
+async function atRiskTool(payload: { customerId: string }, context: Context) {
   const customerId = z.string().min(1).max(100).parse(payload.customerId);
   const records = (await visible(context)).filter(
     (r) => r.data.customer.id === customerId,
@@ -347,10 +345,7 @@ export async function promisesAtRisk(
     draft: customerDraft(r.data, works, now),
   }));
 }
-export async function promiseEvidence(
-  payload: { promiseId: string },
-  context: Context,
-) {
+async function evidenceTool(payload: { promiseId: string }, context: Context) {
   const record = await authorized(idSchema.parse(payload.promiseId), context);
   const now = new Date().toISOString();
   const works = await observations([record], now);
@@ -361,7 +356,7 @@ export async function promiseEvidence(
     draft: customerDraft(record.data, works, now),
   };
 }
-export async function previewRelease(
+async function previewTool(
   payload: { workKey: string; releaseOn: string },
   context: Context,
 ) {
@@ -383,10 +378,7 @@ function boundIssue(context: Context) {
   const jira = (context as { jira?: { issueKey?: unknown } }).jira;
   return typeof jira?.issueKey === "string" ? jira.issueKey : undefined;
 }
-export async function findPromisesAction(
-  payload: Record<string, unknown>,
-  context: Context,
-) {
+async function findTool(payload: Record<string, unknown>, context: Context) {
   const filter = parseFind(payload ?? {}, boundIssue(context));
   if (filter.workKey) await readable(filter.workKey, context);
   const records = await visible(context);
@@ -410,10 +402,7 @@ async function userZone() {
  * Reads a support request's approved public replies as the caller and queues each reply that
  * commits to a date in the Capture inbox. Nothing becomes a promise until a person confirms it.
  */
-export async function captureRequestAction(
-  payload: Record<string, unknown>,
-  context: Context,
-) {
+async function captureTool(payload: Record<string, unknown>, context: Context) {
   const given =
     typeof payload?.requestKey === "string" && payload.requestKey.trim()
       ? payload.requestKey.trim().toUpperCase()
@@ -472,3 +461,10 @@ export async function captureRequestAction(
       : "No dated commitment was found in the approved public replies of this request.",
   };
 }
+
+// Rovo actions and MCP tools. The caller comes from the invocation; errors return as readable text.
+export const promisesAtRisk = safely(atRiskTool);
+export const promiseEvidence = safely(evidenceTool);
+export const previewRelease = safely(previewTool);
+export const findPromisesAction = safely(findTool);
+export const captureRequestAction = safely(captureTool);
