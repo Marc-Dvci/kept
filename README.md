@@ -169,6 +169,10 @@ Production install on marc-dvci.atlassian.net, 16 November 2026: software projec
 
 Production build 4.15.0 on a Forge demo site with Rovo, 8 December 2026, after **Load the demo**.
 
+| The release move, asked from ATL-1 | Capture, asked from SUP-20 |
+|---|---|
+| ![Asked in Rovo, the Kept agent previews Atlas 2.8 moving a week: 3 promises newly at risk, 3 customers renewing within 60 days](docs/images/rovo-release-move.png) | ![Opened from a support request, the Kept agent finds its dated commitment, and Rovo asks a person to confirm before it is queued](docs/images/rovo-capture.png) |
+
 | Asked | Tool | Result | Time |
 |---|---|---|---|
 | "Which customer promises are at risk right now?" (Rovo chat) | `kept-find` | One promise, Juniper's single sign-on, with the original words, the source request and both reasons | |
