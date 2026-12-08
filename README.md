@@ -167,21 +167,22 @@ Production install on marc-dvci.atlassian.net, 16 November 2026: software projec
 
 ### The Kept agent, live
 
-Production build 4.15.0 on a Forge demo site with Rovo, 8 December 2026, after **Load the demo**.
+Production build 4.15.0 on a Forge demo site with Rovo, 8 December 2026, after **Load the demo**; the release move
+was asked after Basis's reply was confirmed in the Capture inbox, as in step 3 above.
 
 | The release move, asked from ATL-1 | Capture, asked from SUP-20 |
 |---|---|
-| ![Asked in Rovo, the Kept agent previews Atlas 2.8 moving a week: 3 promises newly at risk, 3 customers renewing within 60 days](docs/images/rovo-release-move.png) | ![Opened from a support request, the Kept agent finds its dated commitment, and Rovo asks a person to confirm before it is queued](docs/images/rovo-capture.png) |
+| ![Asked in Rovo, the Kept agent previews Atlas 2.8 moving a week: 4 promises newly at risk, 5 customers in scope, 3 renewing within 60 days](docs/images/rovo-release-move.png) | ![Opened from a support request, the Kept agent finds its dated commitment, and Rovo asks a person to confirm before it is queued](docs/images/rovo-capture.png) |
 
 | Asked | Tool | Result | Time |
 |---|---|---|---|
 | "Which customer promises are at risk right now?" (Rovo chat) | `kept-find` | One promise, Juniper's single sign-on, with the original words, the source request and both reasons | |
-| "What happens to our promises if Atlas 2.8 moves a week?" (Rovo chat) | `kept-preview` | Atlas 2.8 from 12 to 19 December: 3 promises newly at risk, 3 customers renewing within 60 days | |
+| "What happens to our promises if Atlas 2.8 moves a week?" (Rovo chat) | `kept-preview` | Atlas 2.8 from 12 to 19 December: 4 promises newly at risk, 5 customers in scope, 3 renewing within 60 days | |
 | "Find the commitments in support request SUP-9." (Rovo chat) | `kept-capture` | Rovo asked for confirmation; the 12 December commitment was queued in the Capture inbox | |
 | "Draft the update for Juniper." (Rovo chat) | | A factual draft per promise, with the owner named as the person who sends it | |
 | MCP `initialize`, `tools/list` (OAuth 2.1 with PKCE, Streamable HTTP) | | Five tools listed | 116 ms, 668 ms |
 | MCP `tools/call` `kept-find` `{"state": "At risk"}` | `kept-find` | The same promise and reasons as in Rovo | 6.2 s |
-| MCP `tools/call` `kept-preview` `{"release": "Atlas 2.8", "days": 7}` | `kept-preview` | The same release move as in Rovo | 5.6 s |
+| MCP `tools/call` `kept-preview` `{"release": "Atlas 2.8", "days": 7}` | `kept-preview` | The same release move as in Rovo: 4 newly at risk, 5 customers, 3 renewals | 2.9 to 5.8 s |
 
 ## Claims
 
