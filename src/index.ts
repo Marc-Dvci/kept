@@ -32,8 +32,14 @@ import {
   type Command,
   type RecordState,
 } from "./core/ledger";
-import { promiseSchema, issueKey, date } from "./core/model";
+import { promiseSchema, issueKey, date, type Source } from "./core/model";
 import { assess, preview } from "./core/forecast";
+import {
+  parseFind,
+  findPromises,
+  commitmentsIn,
+  namedWork,
+} from "./core/agent";
 import { propose } from "./core/capture";
 import { customerDraft } from "./core/draft";
 export { onConnectionChange } from "./forge/graph";
@@ -370,4 +376,99 @@ export async function previewRelease(
     { workKey: key, releaseOn: date.parse(payload.releaseOn) },
     now,
   );
+}
+
+/** The work item or request the agent was opened from, when Rovo passes one. */
+function boundIssue(context: Context) {
+  const jira = (context as { jira?: { issueKey?: unknown } }).jira;
+  return typeof jira?.issueKey === "string" ? jira.issueKey : undefined;
+}
+export async function findPromisesAction(
+  payload: Record<string, unknown>,
+  context: Context,
+) {
+  const filter = parseFind(payload ?? {}, boundIssue(context));
+  if (filter.workKey) await readable(filter.workKey, context);
+  const records = await visible(context);
+  const now = new Date().toISOString();
+  const works = await observations(records, now);
+  return findPromises(
+    records.map((r) => r.data),
+    works,
+    now,
+    filter,
+  );
+}
+async function userZone() {
+  const r = await api.asUser().requestJira(route`/rest/api/3/myself`);
+  const zone = r.ok
+    ? ((await r.json()) as { timeZone?: string }).timeZone
+    : undefined;
+  return zone || "UTC";
+}
+/**
+ * Reads a support request's approved public replies as the caller and queues each reply that
+ * commits to a date in the Capture inbox. Nothing becomes a promise until a person confirms it.
+ */
+export async function captureRequestAction(
+  payload: Record<string, unknown>,
+  context: Context,
+) {
+  const given =
+    typeof payload?.requestKey === "string" && payload.requestKey.trim()
+      ? payload.requestKey.trim().toUpperCase()
+      : boundIssue(context);
+  const key = issueKey.parse(given);
+  await readable(key, context);
+  const project = key.split("-")[0]!;
+  if (!(await getSettings()).captureProjects.includes(project))
+    return {
+      requestKey: key,
+      queued: 0,
+      commitments: [],
+      next: `${project} is not a support project that Kept watches. A Jira administrator adds it in Kept's Workspace settings.`,
+    };
+  const r = await api
+    .asUser()
+    .requestJira(
+      route`/rest/servicedeskapi/request/${key}/comment?public=true&internal=false&limit=50`,
+    );
+  if (r.status === 403 || r.status === 404)
+    throw new Inaccessible("This support request is unavailable");
+  if (!r.ok)
+    throw new Error(
+      `The request's replies could not be read (HTTP ${r.status})`,
+    );
+  const ids = (
+    ((await r.json()) as { values?: { id?: string | number }[] }).values ?? []
+  )
+    .map((v) => String(v.id ?? ""))
+    .filter((id) => /^\d+$/.test(id))
+    .slice(0, 50);
+  const sources: Source[] = [];
+  const skipped: { commentId: string; reason: string }[] = [];
+  for (const id of ids) {
+    try {
+      sources.push((await readSource(key, id)).source);
+    } catch (error) {
+      if (!(error instanceof Inaccessible)) throw error;
+      skipped.push({ commentId: id, reason: error.message });
+    }
+  }
+  const now = new Date().toISOString();
+  const releases = (
+    await bounded(namedWork(sources), (k) => readWork(k, now))
+  ).flatMap((w) => w.versions);
+  const commitments = commitmentsIn(sources, releases, await userZone());
+  for (const c of commitments) await rememberSource(key, c.commentId);
+  return {
+    requestKey: key,
+    repliesRead: ids.length,
+    queued: commitments.length,
+    commitments,
+    skipped,
+    next: commitments.length
+      ? "Each reply now waits in Kept's Capture inbox. A person confirms the customer, owner, date and work before it becomes a promise."
+      : "No dated commitment was found in the approved public replies of this request.",
+  };
 }

@@ -97,11 +97,52 @@ modules:
         onConnectionChange:
           function: connection
   action:
+    - key: kept-find
+      name: Find customer promises
+      function: find
+      actionVerb: GET
+      description:
+        Find visible customer promises by customer name, Jira work item or
+        request key, or status. Returns IDs, customer, owner, agreed date, the
+        original words, the rule engine's status with reasons, and the work behind
+        each. Read-only.
+      inputs:
+        customer:
+          title: Customer
+          type: string
+          required: false
+          description: Customer organisation name or part of it, or its Kept customer ID.
+        workKey:
+          title: Jira work item or request key
+          type: string
+          required: false
+          description: For example ATL-1. Defaults to the work item Kept is opened from.
+        state:
+          title: Status
+          type: string
+          required: false
+          description: On track, At risk, Needs evidence, Broken, Kept or Cancelled.
+    - key: kept-capture
+      name: Capture promises from a request
+      function: capture
+      actionVerb: CREATE
+      description:
+        Read the approved public replies of one Jira Service Management
+        request, list each dated commitment they make, and queue those replies in
+        Kept's Capture inbox. Nothing becomes a promise until a person confirms
+        the customer, owner, date and work in Kept.
+      inputs:
+        requestKey:
+          title: Support request key
+          type: string
+          required: false
+          description: For example SUP-12. Defaults to the request Kept is opened from.
     - key: kept-at-risk
       name: Review customer promises
       function: at-risk
       actionVerb: GET
-      description: Read visible promises for a stable customer organisation ID, their
+      description:
+        Read visible promises for a stable customer organisation ID, their
         deterministic risk assessment, sources and a reviewable follow-up draft.
         Never sends a message.
       inputs:
@@ -114,7 +155,8 @@ modules:
       name: Read promise evidence
       function: evidence
       actionVerb: GET
-      description: Read one promise, the original date, customer availability evidence
+      description:
+        Read one promise, the original date, customer availability evidence
         and linked delivery observations. Read-only.
       inputs:
         promiseId:
@@ -144,33 +186,41 @@ modules:
     - key: kept-mcp
       name: Kept
       tools:
+        - kept-find
         - kept-at-risk
         - kept-evidence
         - kept-preview
+        - kept-capture
   rovo:skill:
     - key: kept-review-skill
       source:
         dir: prompts/promise-review
       dependencies:
         tools:
+          - kept-find
           - kept-at-risk
           - kept-evidence
           - kept-preview
+          - kept-capture
   rovo:agent:
     - key: kept-follow-up
       name: Kept
       icon: resource:assets;icon.svg
-      description: Reviews customer commitments against Jira delivery evidence and
-        prepares follow-up for a person to approve.
+      description:
+        Finds the customer promises behind your Jira work, previews what a
+        release move does to them, and drafts the update for a person to send.
       prompt: resource:prompts;agent.md
       conversationStarters:
-        - Which promises to this customer need attention?
-        - What happens if this release moves by a week?
-        - Explain the evidence behind this promise's status.
+        - Which customer promises are at risk right now?
+        - What did we promise Northstar, and is it on track?
+        - What happens to our promises if Atlas 2.8 moves a week?
+        - Find the commitments in this support request.
       actions:
+        - kept-find
         - kept-at-risk
         - kept-evidence
         - kept-preview
+        - kept-capture
       skills:
         - kept-review-skill
   function:
@@ -190,6 +240,10 @@ modules:
       handler: index.promiseEvidence
     - key: preview
       handler: index.previewRelease
+    - key: find
+      handler: index.findPromisesAction
+    - key: capture
+      handler: index.captureRequestAction
 resources:
   - key: app
     path: static/app
