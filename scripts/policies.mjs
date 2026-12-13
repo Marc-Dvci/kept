@@ -31,7 +31,8 @@ const render = (markdown) => {
   const output = [],
     paragraph = [],
     code = [],
-    list = [];
+    list = [],
+    table = [];
   let fenced = false,
     listType = "";
   const flushParagraph = () => {
@@ -47,6 +48,17 @@ const render = (markdown) => {
           .join("")}</${listType}>`,
       );
     listType = "";
+    if (table.length) {
+      const cells = (row) => row.slice(1, -1).split("|");
+      const row = (tag) => (line) =>
+        `<tr>${cells(line)
+          .map((cell) => `<${tag}>${inline(cell.trim())}</${tag}>`)
+          .join("")}</tr>`;
+      const [head, , ...body] = table.splice(0);
+      output.push(
+        `<table>${row("th")(head)}${body.map(row("td")).join("")}</table>`,
+      );
+    }
   };
   for (const line of markdown.replace(/\r/g, "").split("\n")) {
     if (line.startsWith("```")) {
@@ -66,6 +78,12 @@ const render = (markdown) => {
     if (!line.trim()) {
       flushParagraph();
       flushList();
+      continue;
+    }
+    if (/^\|.*\|$/.test(line.trim())) {
+      flushParagraph();
+      if (list.length) flushList();
+      table.push(line.trim());
       continue;
     }
     const heading = line.match(/^(#{1,3})\s+(.+)/);
@@ -107,6 +125,6 @@ for (const [file, slug, title] of [
   const blocks = render(text);
   await writeFile(
     `static/assets/${slug}.html`,
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kept : ${title}</title><style>body{margin:0;font:16px/1.85 system-ui,sans-serif;color:#25314a;background:white}main{max-width:850px;margin:55px auto;padding:0 25px 50px}nav{border-bottom:1px solid #e1e7f1;padding-bottom:20px;display:flex;gap:20px}a{color:#234ee7}h1{font-size:40px;font-weight:550;letter-spacing:-1px}h2{font-size:24px;font-weight:550;margin-top:35px}p{white-space:pre-wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#f5f7fd;border:1px solid #e2e8f7;font-size:13px}</style></head><body><main><nav><a href="./">Kept replay</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="setup.html">Setup</a></nav><h1>${title}</h1>${blocks}<p><a href="https://github.com/Marc-Dvci/kept/blob/main/docs/${file}.md">Source document and clickable references</a></p><p>Support: <a href="https://github.com/Marc-Dvci/kept/issues">Kept issue tracker</a>. Do not include sensitive customer records in public issues.</p></main></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kept : ${title}</title><style>body{margin:0;font:16px/1.85 system-ui,sans-serif;color:#25314a;background:white}main{max-width:850px;margin:55px auto;padding:0 25px 50px}nav{border-bottom:1px solid #e1e7f1;padding-bottom:20px;display:flex;gap:20px}a{color:#234ee7}h1{font-size:40px;font-weight:550;letter-spacing:-1px}h2{font-size:24px;font-weight:550;margin-top:35px}p{white-space:pre-wrap}table{border-collapse:collapse;margin:20px 0}th,td{text-align:left;vertical-align:top;padding:8px 18px 8px 0;border-bottom:1px solid #e1e7f1}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#f5f7fd;border:1px solid #e2e8f7;font-size:13px}</style></head><body><main><nav><a href="./">Kept replay</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="setup.html">Setup</a></nav><h1>${title}</h1>${blocks}<p><a href="https://github.com/Marc-Dvci/kept/blob/main/docs/${file}.md">Source document and clickable references</a></p><p>Support: <a href="https://github.com/Marc-Dvci/kept/issues">Kept issue tracker</a>. Do not include sensitive customer records in public issues.</p></main></body></html>`,
   );
 }

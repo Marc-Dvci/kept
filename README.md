@@ -27,11 +27,11 @@ each customer promise all three.
 
 | Criterion | Where to look |
 |---|---|
-| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/kept/blob/v1.1.0/manifest.yml) (issue panel, global page, two admin pages, triggers on issue, comment, version and sprint events, KVS custom entities, Teamwork Graph connector), [`src/index.ts`](https://github.com/Marc-Dvci/kept/blob/v1.1.0/src/index.ts) resolvers, [`src/forge/`](https://github.com/Marc-Dvci/kept/blob/v1.1.0/src/forge) (access, Jira and JSM, events, storage, graph, demo), [the agent's tools](https://github.com/Marc-Dvci/kept/blob/v1.1.0/src/core/agent.ts), [live run](#run-live), [agent and MCP, live](#the-kept-agent-live) |
-| Design | [See it work](#see-it-work), [the app](https://github.com/Marc-Dvci/kept/blob/v1.1.0/src/frontend/main.tsx) |
+| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/kept/blob/v1.1.1/manifest.yml) (issue panel, global page, two admin pages, triggers on issue, comment, version and sprint events, KVS custom entities, Teamwork Graph connector), [`src/index.ts`](https://github.com/Marc-Dvci/kept/blob/v1.1.1/src/index.ts) resolvers, [`src/forge/`](https://github.com/Marc-Dvci/kept/blob/v1.1.1/src/forge) (access, Jira and JSM, events, storage, graph, demo), [the agent's tools](https://github.com/Marc-Dvci/kept/blob/v1.1.1/src/core/agent.ts), [live run](#run-live), [agent and MCP, live](#the-kept-agent-live) |
+| Design | [See it work](#see-it-work), [the app](https://github.com/Marc-Dvci/kept/blob/v1.1.1/src/frontend/main.tsx) |
 | Potential impact | [The problem](#the-problem): only 13% of customers reported receiving any proactive customer service |
 | Innovation | [How it works](#how-it-works): promises captured from the agent's own words, tied to Jira releases, re-assessed by Jira's own events, and a Rovo agent that previews a release move before it happens |
-| Presentation | [Evidence](#evidence), [claims](#claims), [sources](https://github.com/Marc-Dvci/kept/blob/v1.1.0/docs/SOURCES.md) |
+| Presentation | [Evidence](#evidence), [claims](#claims), [sources](https://github.com/Marc-Dvci/kept/blob/v1.1.1/docs/SOURCES.md) |
 
 ## See it work
 
@@ -53,8 +53,8 @@ same site.
    that shares Atlas 2.8, before and after a one-week move.
 5. In Jira, open **Releases** in the software project and move **Atlas 2.8** one week later. Kept's **Activity**
    shows an owner alert for each promise the move puts at risk.
-6. Open the work item **Export every workspace, in one file** and open **Kept** from its apps button: "3 customer
-   promises depend on" it.
+6. Open the work item **Export every workspace, in one file**. Loading the demo puts the Kept panel on every work
+   item of both projects, and here it reads "3 customer promises depend on" it.
 7. On a promise, **Record customer delivery**, **Agreed date change** and **Export evidence bundle** complete the
    record. Connect the Teamwork Graph connector in admin.atlassian.com (**Connected apps > Kept > View app
    details > Connections**) and click **Sync demo promises to Teamwork Graph** in **Workspace settings**. **Reset
@@ -143,7 +143,7 @@ Code computes every proposal, state and alert. There is no model in the decision
 | Check | Result | Reproduce |
 |---|---|---|
 | Labelled forecast cases | 36/36: 24 written before the engine, 12 kept apart until it was complete | `npm run eval` |
-| Unit tests: capture, forecast, ledger, access, Jira adapter, events, graph, drafts, agent tools | 157 passing, in random order | `npm test` |
+| Unit tests: capture, forecast, ledger, access, Jira adapter, events, graph, drafts, agent tools | 162 passing, in random order | `npm test` |
 | Decision core coverage (`src/core`) | 91.6 % of lines, 85.8 % of branches | `npm run coverage` |
 | Browser workflows on the replay, with axe-core accessibility checks | 15 passing | `npm run test:browser` |
 | Type check, production build, Forge manifest validation | clean | `npm run audit` |

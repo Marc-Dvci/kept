@@ -4,6 +4,10 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
+  rovo:
+    tag: kept
+    description: Find the customer promises behind Jira work, preview release moves, capture commitments.
+    keywords: [customer-promises, release-impact, support]
   storage:
     classifications:
       - pii

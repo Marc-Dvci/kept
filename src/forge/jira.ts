@@ -207,6 +207,33 @@ export async function readWork(
     fetchedAt: now,
   });
 }
+/** The IDs of a request's public replies, oldest first. Jira Service Management gives 50 a page, newest last. */
+export async function publicReplies(key: string): Promise<string[]> {
+  issueKey.parse(key);
+  const ids: string[] = [];
+  for (let start = 0; ; ) {
+    const r = await api
+      .asUser()
+      .requestJira(
+        route`/rest/servicedeskapi/request/${key}/comment?public=true&internal=false&start=${start}&limit=50`,
+      );
+    if (r.status === 403 || r.status === 404)
+      throw new Inaccessible("This support request is unavailable");
+    if (!r.ok)
+      throw new Error(
+        `The request's replies could not be read (HTTP ${r.status})`,
+      );
+    const page = (await r.json()) as {
+      values?: { id?: string | number }[];
+      isLastPage?: boolean;
+    };
+    const values = page.values ?? [];
+    ids.push(...values.map((v) => String(v.id ?? "")));
+    start += values.length;
+    if (page.isLastPage !== false || !values.length)
+      return ids.filter((id) => /^\d+$/.test(id));
+  }
+}
 export async function readSource(
   key: string,
   commentId: string,

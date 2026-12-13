@@ -22,7 +22,9 @@ Kept creates the releases Atlas 2.7 (released), Atlas 2.8 and Atlas 2.9, five de
 request from each of six customer organisations, each answered by an agent's public reply with a date.
 The demo dates are set relative to the day you load it, so Atlas 2.8 always falls four days later. Eight promises
 are confirmed and three replies wait in the **Capture inbox**. The loader also finds the site's Sprint and Flagged
-fields and adds the service project to the watched support projects.
+fields and adds the service project to the watched support projects. It pins the Kept panel to the two projects, so
+the panel is on each of their work items. In other projects, press **View app actions** under the title, then
+**Kept**; a Jira administrator can keep it on every one with **Show for all work items** in the panel's menu.
 
 Forge resolvers stop at 25 seconds, so the loader works in steps: each call records what it created and the page
 calls again until the demo is complete. On the production site, loading the full demo took 32.8 to 36.8 s and
@@ -117,7 +119,7 @@ On a site with Rovo, click **Ask Rovo** in the top bar, open the agent selector,
 | `kept-evidence` | Explains one promise: original words, agreed and original dates, the work and its plan, delivery evidence. |
 | `kept-at-risk` | Reviews every promise of one customer and drafts a factual update for each. |
 | `kept-preview` | Previews a release move by release name and days, or an exact date, before anyone makes it. |
-| `kept-capture` | Reads a support request's approved public replies and queues each dated commitment in the Capture inbox. Rovo asks you to confirm before it runs. |
+| `kept-capture` | Reads a support request's approved public replies, the 50 newest on a long thread, and queues each dated commitment in the Capture inbox. Rovo asks you to confirm before it runs. |
 
 After **Load the demo**, try: "Which customer promises are at risk right now?", "What happens to our promises if
 Atlas 2.8 moves a week?", "Find the commitments in support request SUP-9." and "Draft the update for Juniper."

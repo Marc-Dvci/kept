@@ -17,6 +17,7 @@ import {
   settingsSchema,
   readWork,
   readSource,
+  publicReplies,
   validatePerson,
 } from "./forge/jira";
 import * as store from "./forge/store";
@@ -33,7 +34,7 @@ import {
   type Command,
   type RecordState,
 } from "./core/ledger";
-import { promiseSchema, issueKey, date, type Source } from "./core/model";
+import { promiseSchema, issueKey, date } from "./core/model";
 import { assess, preview } from "./core/forecast";
 import {
   parseFind,
@@ -421,33 +422,17 @@ async function captureTool(payload: Record<string, unknown>, context: Context) {
       commitments: [],
       next: `${project} is not a support project that Kept watches. A Jira administrator adds it in Kept's Workspace settings.`,
     };
-  const r = await api
-    .asUser()
-    .requestJira(
-      route`/rest/servicedeskapi/request/${key}/comment?public=true&internal=false&limit=50`,
-    );
-  if (r.status === 403 || r.status === 404)
-    throw new Inaccessible("This support request is unavailable");
-  if (!r.ok)
-    throw new Error(
-      `The request's replies could not be read (HTTP ${r.status})`,
-    );
-  const ids = (
-    ((await r.json()) as { values?: { id?: string | number }[] }).values ?? []
-  )
-    .map((v) => String(v.id ?? ""))
-    .filter((id) => /^\d+$/.test(id))
-    .slice(0, 50);
-  const sources: Source[] = [];
-  const skipped: { commentId: string; reason: string }[] = [];
-  for (const id of ids) {
-    try {
-      sources.push((await readSource(key, id)).source);
-    } catch (error) {
+  // An action has 25 s, so it reads the 50 newest replies and says how many older ones it left.
+  const all = await publicReplies(key);
+  const ids = all.slice(-50);
+  const read = await bounded(ids, (id) =>
+    readSource(key, id).catch((error: unknown) => {
       if (!(error instanceof Inaccessible)) throw error;
-      skipped.push({ commentId: id, reason: error.message });
-    }
-  }
+      return { commentId: id, reason: error.message };
+    }),
+  );
+  const sources = read.flatMap((r) => ("source" in r ? [r.source] : []));
+  const skipped = read.filter((r) => "reason" in r);
   const now = new Date().toISOString();
   const releases = (
     await bounded(namedWork(sources), (k) => readWork(k, now))
@@ -457,6 +442,9 @@ async function captureTool(payload: Record<string, unknown>, context: Context) {
   return {
     requestKey: key,
     repliesRead: ids.length,
+    ...(all.length > ids.length
+      ? { olderRepliesNotRead: all.length - ids.length }
+      : {}),
     queued: commitments.length,
     commitments,
     skipped,

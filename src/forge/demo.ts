@@ -1,4 +1,4 @@
-import api, { route } from "@forge/api";
+import api, { getAppContext, route } from "@forge/api";
 import { kvs, WhereConditions } from "@forge/kvs";
 import { Temporal } from "@js-temporal/polyfill";
 import { releases, initialWork, customers } from "../demo/data";
@@ -182,6 +182,31 @@ async function configureFields(supportProject: string | null, actor: Person) {
   return next;
 }
 
+/**
+ * Shows Kept on every work item of the demo projects. Jira hides an app's panel on a work item until somebody opens
+ * it there, unless an administrator pins it to the project. If Jira refuses, the apps button still opens it. Each
+ * project is pinned once, so a panel an administrator hides afterwards stays hidden.
+ */
+async function pinPanel(projects: string[]) {
+  const marker = (project: string) => `kept:demo-pinned:${project}`;
+  const unpinned: string[] = [];
+  for (const project of projects)
+    if (!(await kvs.get(marker(project)))) unpinned.push(project);
+  if (!unpinned.length) return;
+  const { appAri, environmentAri } = getAppContext();
+  await call(route`/rest/api/3/forge/panel/action/bulk/async`, {
+    method: "POST",
+    body: JSON.stringify({
+      moduleId: `ari:cloud:ecosystem::extension/${appAri.appId}/${environmentAri.environmentId}/static/kept-promise-panel`,
+      projectList: unpinned.map((projectIdOrKey) => ({
+        projectIdOrKey,
+        action: "PIN",
+      })),
+    }),
+  });
+  for (const project of unpinned) await kvs.set(marker(project), true);
+}
+
 export async function loadDemo(
   workProject: string,
   supportProject: string | null,
@@ -202,6 +227,10 @@ export async function loadDemo(
     types.find((t) => !t.subtask && /^(story|task)$/i.test(t.name)) ??
     types.find((t) => !t.subtask);
   if (!type) throw new Error("The work project needs a standalone work type");
+  await pinPanel([
+    workProject,
+    ...(supportProject ? [supportProject] : []),
+  ]).catch(() => undefined);
   const base = (await call(route`/rest/api/3/serverInfo`)).baseUrl as string;
   const today = localDay(now, "Europe/Paris");
   const days = Temporal.PlainDate.from("2026-11-02").until(
@@ -215,21 +244,24 @@ export async function loadDemo(
   for (const v of releases)
     versionIds.set(
       v.id,
-      await once(`kept:demo-version:${workProject}:${v.id}`, async () =>
-        String(
-          (
-            await call(route`/rest/api/3/version`, {
-              method: "POST",
-              body: JSON.stringify({
-                projectId: Number(info.id),
-                name: v.name,
-                releaseDate: v.releaseOn ? shift(v.releaseOn) : undefined,
-                released: v.released,
-              }),
-            })
-          ).id,
-        ),
-      ),
+      await once(`kept:demo-version:${workProject}:${v.id}`, async () => {
+        // Reinstalling Kept empties its storage and leaves the releases in Jira, which refuses a second one of that name.
+        const there = (await call(
+          route`/rest/api/3/project/${workProject}/versions`,
+        )) as unknown as Json[];
+        const made =
+          there.find((x) => x.name === v.name) ??
+          (await call(route`/rest/api/3/version`, {
+            method: "POST",
+            body: JSON.stringify({
+              projectId: Number(info.id),
+              name: v.name,
+              releaseDate: v.releaseOn ? shift(v.releaseOn) : undefined,
+              released: v.released,
+            }),
+          }));
+        return String(made.id);
+      }),
     );
   if (!(await kvs.get(`kept:demo-plan-restored:${workProject}`))) {
     for (const v of releases)
