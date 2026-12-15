@@ -2,7 +2,7 @@ import { kvs } from "@forge/kvs";
 import { issueKey, type Work } from "../core/model";
 import { assess } from "../core/forecast";
 import { hash, raiseAlert } from "../core/ledger";
-import { readWork, readSource, getSettings } from "./jira";
+import { readWork, readSource, getSettings, noteOwner } from "./jira";
 import { Inaccessible } from "./access";
 import { WhereConditions } from "@forge/kvs";
 import * as store from "./store";
@@ -85,10 +85,19 @@ export async function onIssueUpdated(event: {
       if (next === fresh) break;
       try {
         await store.save(next, fresh.version);
-        break;
       } catch (error) {
         if (attempt === 2) throw error;
+        continue;
       }
+      // Once per alert: a repeated event never reaches this line, because the alert already exists.
+      try {
+        await noteOwner(next.data, after.reasons[0]!);
+      } catch (error) {
+        console.warn(
+          `Kept recorded the alert on ${next.data.id} but could not note its owner: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+      break;
     }
   }
   for (let attempt = 0; attempt < 3; attempt++) {

@@ -134,3 +134,42 @@ describe("customer impact and calendar boundaries", () => {
     expect(() => assess(f.promise, [], f.now)).toThrow();
   });
 });
+
+describe("promises the viewer cannot open", () => {
+  it("counts each hidden promise on the moved release once, and nothing else about it", async () => {
+    const records = await seed();
+    const shared = initialWork.find((w) =>
+      w.versions.some((v) => !v.released && !v.archived),
+    )!;
+    const release = shared.versions.find((v) => !v.released && !v.archived)!;
+    const sameRelease = initialWork
+      .filter((w) => w.versions.some((v) => v.id === release.id))
+      .map((w) => w.key);
+    const elsewhere = initialWork
+      .filter((w) => !w.versions.some((v) => v.id === release.id))
+      .map((w) => w.key);
+    const hidden = [
+      [shared.key],
+      sameRelease.length > 1
+        ? [sameRelease[0]!, sameRelease[1]!]
+        : [shared.key],
+      ...(elsewhere.length ? [[elsewhere[0]!]] : []),
+    ];
+    const result = preview(
+      records.map((r) => r.data),
+      initialWork,
+      { workKey: shared.key, releaseOn: "2027-03-01" },
+      REPLAY_NOW,
+      hidden,
+    );
+    expect(result.notVisible).toBe(2);
+    const visibleOnly = preview(
+      records.map((r) => r.data),
+      initialWork,
+      { workKey: shared.key, releaseOn: "2027-03-01" },
+      REPLAY_NOW,
+    );
+    expect(visibleOnly.notVisible).toBe(0);
+    expect({ ...result, notVisible: 0 }).toEqual(visibleOnly);
+  });
+});

@@ -85,11 +85,41 @@ async function authorized(
   return record;
 }
 async function visible(context: Context) {
-  const check = readScope(context);
-  return bounded(await store.keys(), (id) => authorized(id, context, check));
+  return (await visibility(context)).records;
 }
-async function observations(records: RecordState[], now: string) {
-  const keys = [...new Set(records.flatMap((r) => r.data.workKeys))];
+/**
+ * The promises the viewer can open, and, for every other open promise, the work items it depends on that the
+ * viewer can open. An engineer without the support project still learns that customers depend on the work, never
+ * who, when or what was said. In a panel, only the promises on the panel's own work item are counted.
+ */
+async function visibility(context: Context) {
+  const check = readScope(context);
+  const ids = await store.keys();
+  const records = await bounded(ids, (id) => authorized(id, context, check));
+  const shown = new Set(records.map((r) => r.data.id));
+  const bound = context.extension?.issue?.key;
+  const hidden: string[][] = [];
+  for (const id of ids) {
+    if (shown.has(id)) continue;
+    const r = await store.read(id);
+    if (!r || r.data.delivery || r.data.cancellation) continue;
+    if (bound && !r.data.workKeys.includes(bound)) continue;
+    const open = await bounded([...new Set(r.data.workKeys)], async (key) => {
+      await check(key);
+      return key;
+    });
+    if (open.length) hidden.push(open);
+  }
+  return { records, hidden };
+}
+async function observations(
+  records: RecordState[],
+  now: string,
+  hidden: string[][] = [],
+) {
+  const keys = [
+    ...new Set([...records.flatMap((r) => r.data.workKeys), ...hidden.flat()]),
+  ];
   // No stale cache can be presented as fresh Jira data. Permission failures become explicit gaps.
   return bounded(keys, (key) => readWork(key, now));
 }
@@ -118,8 +148,8 @@ async function discovery(context: Context, cursor?: string) {
 resolver.define("bootstrap", async (req: Request) => {
   const who = await profile(req.context);
   const now = new Date().toISOString();
-  const records = await visible(req.context);
-  const works = await observations(records, now);
+  const { records, hidden } = await visibility(req.context);
+  const works = await observations(records, now, hidden);
   const bound = req.context.extension?.issue?.key;
   const {
     sources,
@@ -155,6 +185,7 @@ resolver.define("bootstrap", async (req: Request) => {
     ],
     mode: "forge",
     boundKey: bound,
+    hidden,
     graphStatus: await kvs.get("kept:graph-status"),
   };
 });
@@ -359,9 +390,9 @@ async function evidenceTool(payload: { promiseId: string }, context: Context) {
   };
 }
 async function previewTool(payload: Record<string, unknown>, context: Context) {
-  const records = await visible(context);
+  const { records, hidden } = await visibility(context);
   const now = new Date().toISOString();
-  const works = await observations(records, now);
+  const works = await observations(records, now, hidden);
   const move = resolveMove(works, payload ?? {});
   await readable(move.workKey, context);
   return {
@@ -369,11 +400,14 @@ async function previewTool(payload: Record<string, unknown>, context: Context) {
     currentReleaseOn: move.from,
     proposedReleaseOn: move.releaseOn,
     viaWorkItem: move.workKey,
-    ...preview(
-      records.map((r) => r.data),
-      works,
-      { workKey: move.workKey, releaseOn: move.releaseOn },
-      now,
+    ...notVisibleNote(
+      preview(
+        records.map((r) => r.data),
+        works,
+        { workKey: move.workKey, releaseOn: move.releaseOn },
+        now,
+        hidden,
+      ),
     ),
   };
 }
@@ -386,15 +420,34 @@ function boundIssue(context: Context) {
 async function findTool(payload: Record<string, unknown>, context: Context) {
   const filter = parseFind(payload ?? {}, boundIssue(context));
   if (filter.workKey) await readable(filter.workKey, context);
-  const records = await visible(context);
+  const { records, hidden } = await visibility(context);
   const now = new Date().toISOString();
   const works = await observations(records, now);
-  return findPromises(
+  const found = findPromises(
     records.map((r) => r.data),
     works,
     now,
     filter,
   );
+  const notVisible = filter.workKey
+    ? hidden.filter((keys) => keys.includes(filter.workKey!)).length
+    : 0;
+  return notVisible
+    ? {
+        ...found,
+        notVisible,
+        notVisibleNote: `${notVisible} more open customer ${notVisible === 1 ? "promise depends" : "promises depend"} on ${filter.workKey} in requests you cannot open. Kept alerts their owners when the work moves.`,
+      }
+    : found;
+}
+/** Says how many promises the caller cannot open depend on the moved work, and nothing else about them. */
+function notVisibleNote<T extends { notVisible: number }>(result: T) {
+  return result.notVisible
+    ? {
+        ...result,
+        notVisibleNote: `${result.notVisible} more open customer ${result.notVisible === 1 ? "promise depends" : "promises depend"} on this release in requests you cannot open. Kept alerts their owners when it moves.`,
+      }
+    : result;
 }
 async function userZone() {
   const r = await api.asUser().requestJira(route`/rest/api/3/myself`);

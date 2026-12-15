@@ -158,11 +158,16 @@ export function changedWork(work: Work, change: PlanChange, now: string): Work {
   next.updatedAt = now;
   return workSchema.parse(next);
 }
+/**
+ * `hidden` lists, for each open promise the viewer cannot open, the work items it depends on that the viewer can
+ * open. Only their number is returned: `notVisible`, the hidden promises on the work this change moves.
+ */
 export function preview(
   promises: PromiseRecord[],
   works: Work[],
   change: PlanChange,
   now: string,
+  hidden: string[][] = [],
 ) {
   const target = works.find((w) => w.key === change.workKey);
   if (!target) throw new Error("The selected delivery work is unavailable");
@@ -239,6 +244,8 @@ export function preview(
     ).length,
     unknownRenewals: customers.filter((c) => !c.renewalOn).length,
     conflictingCustomers: conflicts.length,
+    notVisible: hidden.filter((keys) => keys.some((k) => impactedKeys.has(k)))
+      .length,
     scope:
       "Visible confirmed promises only. A shared version change affects all linked delivery items in this observation set. Renewal window uses Paris calendar dates.",
   };

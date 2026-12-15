@@ -1,4 +1,4 @@
-import api, { route } from "@forge/api";
+import api, { route, getAppContext } from "@forge/api";
 import { kvs } from "@forge/kvs";
 import { z } from "zod";
 import {
@@ -211,7 +211,7 @@ export async function readWork(
 export async function publicReplies(key: string): Promise<string[]> {
   issueKey.parse(key);
   const ids: string[] = [];
-  for (let start = 0; ; ) {
+  for (let start = 0; ;) {
     const r = await api
       .asUser()
       .requestJira(
@@ -312,6 +312,94 @@ export async function readSource(
     throw new Error("The customer source could not be checked completely");
   const suggestedKey = source.body.match(/\b[A-Z][A-Z0-9_]*-\d+\b/)?.[0] ?? "";
   return { source, customer, suggestedKey };
+}
+/**
+ * Tells a promise's owner that it fell at risk, in the support request where the promise was made: an internal
+ * note that mentions the owner, so Jira notifies them. Internal notes are shown to the service project's agents,
+ * never to the customer on the portal.
+ */
+export async function noteOwner(
+  p: {
+    title: string;
+    customer: { name: string };
+    owner: { id: string; name: string };
+    source: { issueKey: string };
+    dueOn: string;
+  },
+  reason: string,
+) {
+  const key = issueKey.parse(p.source.issueKey);
+  const info = await api.asApp().requestJira(route`/rest/api/3/serverInfo`);
+  const base = info.ok
+    ? ((await info.json()) as { baseUrl?: string }).baseUrl?.replace(/\/$/, "")
+    : undefined;
+  const { appAri, environmentAri } = getAppContext();
+  const register =
+    base && /^https:\/\/[^/]+$/.test(base)
+      ? `${base}/jira/apps/${appAri.appId}/${environmentAri.environmentId}`
+      : undefined;
+  const due = new Date(`${p.dueOn}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const text = (t: string, marks?: { type: string; attrs?: object }[]) => ({
+    type: "text",
+    text: t,
+    ...(marks ? { marks } : {}),
+  });
+  const body = {
+    type: "doc",
+    version: 1,
+    content: [
+      {
+        type: "paragraph",
+        content: [
+          {
+            type: "mention",
+            attrs: { id: p.owner.id, text: `@${p.owner.name}` },
+          },
+          text(" Kept: the promise to "),
+          text(p.customer.name, [{ type: "strong" }]),
+          text(` for ${due} is now at risk. ${reason}`),
+        ],
+      },
+      {
+        type: "paragraph",
+        content: [
+          text(
+            `"${p.title}". Acknowledge it in Kept and tell the customer before the date`,
+          ),
+          ...(register
+            ? [
+                text(": "),
+                text("open Kept", [
+                  { type: "link", attrs: { href: register } },
+                ]),
+                text("."),
+              ]
+            : [text(".")]),
+        ],
+      },
+    ],
+  };
+  const r = await api
+    .asApp()
+    .requestJira(route`/rest/api/3/issue/${key}/comment`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        body,
+        properties: [{ key: "sd.public.comment", value: { internal: true } }],
+      }),
+    });
+  if (!r.ok)
+    throw new Error(`The owner's note could not be added (HTTP ${r.status})`);
+  return ((await r.json()) as { id: string }).id;
 }
 export async function validatePerson(person: unknown) {
   const parsed = personSchema.parse(person);

@@ -1,10 +1,10 @@
-# Kept: customer promises tied to the Jira work that delivers them
+# Kept: from JSM reply to customer delivery
 
 [![Watch the 2:59 film: Kept on a live Jira site](docs/images/film-thumbnail.jpg)](https://youtu.be/L66W3Q4g_qY)
 
 **[Watch the film on YouTube (2:59)](https://youtu.be/L66W3Q4g_qY)**
 
-[![CI](https://github.com/Marc-Dvci/kept/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/kept/actions/workflows/ci.yml) ![Unit tests](https://img.shields.io/badge/unit_tests-157_passing-27735c) ![Cases](https://img.shields.io/badge/forecast_cases-36%2F36-27735c) ![Coverage](https://img.shields.io/badge/decision_core_coverage-92%25_lines-27735c) ![Licence](https://img.shields.io/badge/licence-MIT-24262c) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
+[![CI](https://github.com/Marc-Dvci/kept/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/kept/actions/workflows/ci.yml) ![Unit tests](https://img.shields.io/badge/unit_tests-169_passing-27735c) ![Cases](https://img.shields.io/badge/forecast_cases-36%2F36-27735c) ![Coverage](https://img.shields.io/badge/decision_core_coverage-92%25_lines-27735c) ![Licence](https://img.shields.io/badge/licence-MIT-24262c) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 
 **Kept turns the dates that support agents promise in Jira Service Management replies into tracked commitments,
 ties each one to the Jira work and release that must deliver it, and alerts the owner when a release moves, so the
@@ -21,17 +21,17 @@ each customer promise all three.
 | Bonus | Best Agents (lead), Best app with Atlassian MCP, Best Teamwork Graph integration |
 | Built with | Forge (Custom UI, resolvers, triggers, KVS custom entities, `graph:connector`, `rovo:agent`, `rovo:skill`, five `action` modules, `rovo:mcp`), Jira Service Management, Jira, Rovo, Teamwork Graph, TypeScript, React, Temporal |
 | Runs on Atlassian | Eligible: no outbound calls and no server of its own, so every record stays on the Atlassian platform |
-| Headline result | On the live site, moving the Atlas 2.8 release date in Jira recorded four owner alerts in Kept 13.0 to 21.3 s later; the Kept agent in Rovo previews that move by name before anyone makes it; 36 of 36 labelled forecast cases |
+| Headline result | On the live site, moving the Atlas 2.8 release date in Jira recorded four owner alerts in Kept 13.0 to 21.3 s later; moving the work to a later release put an internal note mentioning the owner on each customer's request 6 to 7 s later; the Kept agent in Rovo previews that move by name before anyone makes it; 36 of 36 labelled forecast cases |
 
 ## For judges
 
 | Criterion | Where to look |
 |---|---|
-| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/kept/blob/v1.1.1/manifest.yml) (issue panel, global page, two admin pages, triggers on issue, comment, version and sprint events, KVS custom entities, Teamwork Graph connector), [`src/index.ts`](https://github.com/Marc-Dvci/kept/blob/v1.1.1/src/index.ts) resolvers, [`src/forge/`](https://github.com/Marc-Dvci/kept/blob/v1.1.1/src/forge) (access, Jira and JSM, events, storage, graph, demo), [the agent's tools](https://github.com/Marc-Dvci/kept/blob/v1.1.1/src/core/agent.ts), [live run](#run-live), [agent and MCP, live](#the-kept-agent-live) |
-| Design | [See it work](#see-it-work), [the app](https://github.com/Marc-Dvci/kept/blob/v1.1.1/src/frontend/main.tsx) |
+| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/kept/blob/v1.2.0/manifest.yml) (issue panel, global page, two admin pages, triggers on issue, comment, version and sprint events, KVS custom entities, Teamwork Graph connector), [`src/index.ts`](https://github.com/Marc-Dvci/kept/blob/v1.2.0/src/index.ts) resolvers, [`src/forge/`](https://github.com/Marc-Dvci/kept/blob/v1.2.0/src/forge) (access, Jira and JSM, events, storage, graph, demo), [the agent's tools](https://github.com/Marc-Dvci/kept/blob/v1.2.0/src/core/agent.ts), [live run](#run-live), [agent and MCP, live](#the-kept-agent-live) |
+| Design | [See it work](#see-it-work), [the app](https://github.com/Marc-Dvci/kept/blob/v1.2.0/src/frontend/main.tsx) |
 | Potential impact | [The problem](#the-problem): only 13% of customers reported receiving any proactive customer service |
 | Innovation | [How it works](#how-it-works): promises captured from the agent's own words, tied to Jira releases, re-assessed by Jira's own events, and a Rovo agent that previews a release move before it happens |
-| Presentation | [Evidence](#evidence), [claims](#claims), [sources](https://github.com/Marc-Dvci/kept/blob/v1.1.1/docs/SOURCES.md) |
+| Presentation | [Evidence](#evidence), [claims](#claims), [sources](https://github.com/Marc-Dvci/kept/blob/v1.2.0/docs/SOURCES.md) |
 
 ## See it work
 
@@ -52,7 +52,8 @@ same site.
 4. In **Change impact**, choose **Export every workspace, in one file**: the read-only preview shows every promise
    that shares Atlas 2.8, before and after a one-week move.
 5. In Jira, open **Releases** in the software project and move **Atlas 2.8** one week later. Kept's **Activity**
-   shows an owner alert for each promise the move puts at risk.
+   shows an owner alert for each promise the move puts at risk, and each affected support request carries an
+   internal note from Kept that mentions the owner, so Jira notifies them.
 6. Open the work item **Export every workspace, in one file**. Loading the demo puts the Kept panel on every work
    item of both projects, and here it reads "3 customer promises depend on" it.
 7. On a promise, **Record customer delivery**, **Agreed date change** and **Export evidence bundle** complete the
@@ -112,7 +113,12 @@ release dates decide whether they are kept.
   reasons.
 - **Re-assessed when Jira changes.** Forge triggers on version, sprint and issue updates find the dependent
   promises, re-read the canonical work from Jira, and record an owner alert when a promise newly falls at risk.
-  Repeated delivery of the same event records one alert.
+  Repeated delivery of the same event records one alert, and a move that keeps the date records none.
+- **Heard where the owner works.** Each alert adds an internal note to the customer's request that mentions the
+  owner, so Jira notifies them. Internal notes are shown to the service project's agents, never on the portal.
+- **Seen by engineering, without the customer.** Someone who cannot open a promise's support request sees how many
+  promises depend on the work item, in the panel, in Change impact and in the agent's preview, and nothing else
+  about them.
 - **Previewed before the move.** Change impact shows every promise sharing a release, before and after a proposed
   date, with owners and customers renewing within 60 days.
 - **Closed by evidence.** Jira Done does not close a promise. Customer delivery needs a time, an evidence link and
@@ -143,7 +149,7 @@ Code computes every proposal, state and alert. There is no model in the decision
 | Check | Result | Reproduce |
 |---|---|---|
 | Labelled forecast cases | 36/36: 24 written before the engine, 12 kept apart until it was complete | `npm run eval` |
-| Unit tests: capture, forecast, ledger, access, Jira adapter, events, graph, drafts, agent tools | 162 passing, in random order | `npm test` |
+| Unit tests: capture, forecast, ledger, access, Jira adapter, events, graph, drafts, agent tools | 169 passing, in random order | `npm test` |
 | Decision core coverage (`src/core`) | 91.6 % of lines, 85.8 % of branches | `npm run coverage` |
 | Browser workflows on the replay, with axe-core accessibility checks | 15 passing | `npm run test:browser` |
 | Type check, production build, Forge manifest validation | clean | `npm run audit` |
@@ -164,6 +170,26 @@ Production install on marc-dvci.atlassian.net, 16 November 2026: software projec
 | Teamwork Graph sync | 8 demo promise documents accepted | 4.5 to 5.8 s |
 
 ![Kept in the Atlassian developer console: deployed to production, one installation, sharing on](docs/images/developer-console.png)
+
+### Two accounts, live
+
+Production build 4.19.0 on a Forge demo site with Rovo, 14 December 2026, after **Load the demo**. Tom Becker is an
+engineer on Atlas who cannot open the Atlas Support requests; Marc Donovici owns the promises.
+
+| Step | Result | Time |
+|---|---|---|
+| Tom opens ATL-1 | "2 customer promises you cannot open depend on ATL-1", with no customer, date or words | |
+| Tom moves ATL-1 from Atlas 2.8 (18 December) to Atlas 2.9 (1 January) | 2 owner alerts; an internal note from Kept on SUP-23 and SUP-24, each mentioning Marc | notes 6 to 7 s after the move |
+| Marc opens Jira's notifications | "Kept mentioned you in a comment" on SUP-23 and on SUP-24 | |
+| The customer's view of SUP-23 | Only the agent's public replies | |
+| Marc clicks **Mark reviewed** in Activity | Alert reviewed, with his name and the time | 5.0 s |
+| Marc replies to Northstar on SUP-23, then records the **Agreed date change** with that reply as evidence | On track for 8 January 2027; 18 December stays in the history | 5.1 s |
+| Tom moves ATL-1 to Atlas 2.9.1, released the same day as Atlas 2.9 | No alert and no note, watched for 150 s | |
+| Tom adds a label to ATL-1 | No alert and no note | |
+
+| What Tom sees on ATL-1 | What Marc sees in Jira |
+|---|---|
+| ![The Kept panel for an engineer without access to the support project: 2 customer promises you cannot open depend on ATL-1](docs/images/engineer-panel.png) | ![Jira's notifications: Kept mentioned Marc on SUP-24 and SUP-23, with the promise and the new plan](docs/images/owner-notification.png) |
 
 ### The Kept agent, live
 
@@ -198,6 +224,9 @@ was asked after Basis's reply was confirmed in the Capture inbox, as in step 3 a
 | A release move covers every item that shares it | `src/core/forecast.ts` | "includes every item sharing the changed release and counts stable customer IDs" |
 | Dates end at local midnight across daylight saving | `src/core/forecast.ts` | "uses the end of the local day through daylight-saving transitions" |
 | Repeated events record one alert | `src/forge/events.ts`, `src/core/ledger.ts` | "deduplicates repeat delivery but records a plan returning to a previously seen risk" |
+| The owner is noted once per alert, internally, with a mention | `src/forge/events.ts`, `src/forge/jira.ts` `noteOwner` | `events.test.ts` "notes the owner once when a move puts the promise at risk", "does not note the owner again when Jira delivers the same event twice"; `jira.test.ts` "is an internal note on the support request" |
+| A move that keeps the date records nothing | `src/forge/events.ts` | `events.test.ts` "records nothing and notes nobody when the move keeps the date" |
+| Someone who cannot open a promise sees only how many depend on the work | `src/index.ts` `visibility`, `src/core/forecast.ts` `preview` | `forecast.test.ts` "counts each hidden promise on the moved release once, and nothing else about it" |
 | A delayed event never replaces newer Jira data | `src/forge/events.ts` | "does not replace a newer Jira snapshot committed during alert processing" |
 | The actor comes from the Forge context | `src/forge/access.ts`, `src/core/ledger.ts` | "ignores a payload-supplied identity", "cannot choose an actor from a command payload" |
 | Writes need Edit Issues | `src/forge/access.ts` | "separately checks Edit Issues permission" |

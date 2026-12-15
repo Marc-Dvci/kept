@@ -60,6 +60,8 @@ export type Workspace = {
   customers: Customer[];
   mode: "replay" | "forge";
   boundKey?: string;
+  /** Per open promise the viewer cannot open: the work items it depends on that the viewer can open. */
+  hidden?: string[][];
   focusedId?: string;
   graphStatus?: { accepted: number; at: string };
   sourceCursor?: string | null;
@@ -297,8 +299,7 @@ export async function loadSource(
   issue: string,
   commentId: string,
 ): Promise<InboxSource> {
-  if (!isForge)
-    throw new Error("Use the reply editor in replay mode");
+  if (!isForge) throw new Error("Use the reply editor in replay mode");
   return invoke<InboxSource>("source", { issueKey: issue, commentId });
 }
 export async function loadMoreSources(cursor: string) {

@@ -10,9 +10,13 @@ vi.mock("@forge/api", () => ({
   },
   route: (s: TemplateStringsArray, ...values: unknown[]) =>
     s.reduce((a, b, n) => a + b + (values[n] ?? ""), ""),
+  getAppContext: () => ({
+    appAri: { appId: "ed824ee8-f311-4683-b5da-5d5785e7ffd5" },
+    environmentAri: { environmentId: "208fa946-0000-4000-8000-000000000000" },
+  }),
 }));
 vi.mock("@forge/kvs", () => ({ kvs: { get: setting } }));
-import { readWork, readSource } from "../src/forge/jira";
+import { readWork, readSource, noteOwner } from "../src/forge/jira";
 const now = "2026-11-02T10:00:00Z";
 const ok = (body: unknown) => ({
   ok: true,
@@ -239,5 +243,54 @@ describe("canonical Jira sources", () => {
     expect(item.source.body).toContain("ATL-1");
     expect(item.suggestedKey).toBe("ATL-1");
     expect(item.customer.name).toContain("Choose");
+  });
+});
+
+describe("the owner's note", () => {
+  const promise = {
+    title: "Workspace export for Basis",
+    customer: { name: "Basis" },
+    owner: { id: "712020:owner", name: "Marc Donovici" },
+    source: { issueKey: "SUP-3" },
+    dueOn: "2026-12-12",
+  };
+  const reason =
+    "ATL-1: current planning date 2026-12-19 is after the promise 2026-12-12.";
+  it("is an internal note on the support request that mentions the owner and links to Kept", async () => {
+    request
+      .mockResolvedValueOnce(ok({ baseUrl: "https://test.atlassian.net" }))
+      .mockResolvedValueOnce(ok({ id: "10042" }));
+    expect(await noteOwner(promise, reason)).toBe("10042");
+    const [path, init] = request.mock.calls[1]!;
+    expect(path).toBe("/rest/api/3/issue/SUP-3/comment");
+    expect(init.method).toBe("POST");
+    const sent = JSON.parse(init.body);
+    expect(sent.properties).toEqual([
+      { key: "sd.public.comment", value: { internal: true } },
+    ]);
+    const nodes = sent.body.content.flatMap(
+      (p: { content: unknown[] }) => p.content,
+    );
+    expect(nodes[0]).toEqual({
+      type: "mention",
+      attrs: { id: "712020:owner", text: "@Marc Donovici" },
+    });
+    const words = nodes.map((n: { text?: string }) => n.text ?? "").join("");
+    expect(words).toContain("Basis");
+    expect(words).toContain("12 December 2026");
+    expect(words).toContain(reason);
+    expect(JSON.stringify(sent)).toContain(
+      "https://test.atlassian.net/jira/apps/ed824ee8-f311-4683-b5da-5d5785e7ffd5/208fa946-0000-4000-8000-000000000000",
+    );
+  });
+  it("fails loudly when Jira refuses the note", async () => {
+    request
+      .mockResolvedValueOnce(ok({ baseUrl: "https://test.atlassian.net" }))
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        json: async () => ({}),
+      });
+    await expect(noteOwner(promise, reason)).rejects.toThrow("HTTP 403");
   });
 });

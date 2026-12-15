@@ -85,7 +85,10 @@ with a **Proposed release date**, or **Mark this work blocked**. The preview lis
 release, its state before and after, the owner and the customers renewing within 60 days. It changes nothing.
 
 When a release, sprint or work item changes in Jira, Kept's triggers find the dependent promises, re-read the work
-from Jira and record an owner alert in **Activity** for each promise that falls at risk. Filter Activity by
+from Jira and record an owner alert in **Activity** for each promise that falls at risk. Each alert also adds an
+internal note to the promise's support request that mentions its owner, so Jira notifies them; customers do not see
+internal notes on the portal. Someone who cannot open a promise's request sees only how many promises depend on the
+work item, in the panel, in Change impact and in the agent's preview. Filter Activity by
 **Follow-up owner** and **Review status**, and click **Mark reviewed** once handled. **Prepare customer update**
 on a promise drafts a factual message from the Jira evidence to review and copy into the team's own channel.
 

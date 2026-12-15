@@ -255,6 +255,10 @@ function App() {
           r.data.workKeys.includes(bound) || r.data.source.issueKey === bound,
       )
     : allRecords;
+  // Promises on this work item that the viewer cannot open: a count, nothing else.
+  const hiddenHere = bound
+    ? (app?.hidden ?? []).filter((keys) => keys.includes(bound)).length
+    : 0;
   const row = records.find((r) => r.data.id === selected) ?? records[0];
   const promise = row?.data;
   const assessment =
@@ -294,6 +298,7 @@ function App() {
         app.works,
         change,
         app.now,
+        app.hidden ?? [],
       );
     } catch (e) {
       impactError = e instanceof Error ? e.message : String(e);
@@ -663,22 +668,32 @@ function App() {
               {tab === "register" && bound && (
                 <div className="panel-heading">
                   <strong>
-                    {records.length === 0
+                    {records.length === 0 && hiddenHere === 0
                       ? `No customer promise is tied to ${bound} yet.`
-                      : `${records.length} customer ${records.length === 1 ? "promise depends" : "promises depend"} on ${bound}`}
+                      : records.length === 0
+                        ? `${hiddenHere} customer ${hiddenHere === 1 ? "promise you cannot open depends" : "promises you cannot open depend"} on ${bound}`
+                        : `${records.length} customer ${records.length === 1 ? "promise depends" : "promises depend"} on ${bound}${hiddenHere ? `, and ${hiddenHere} more you cannot open` : ""}`}
                   </strong>
-                  <span>
-                    {new Set(records.map((r) => r.data.customer.id)).size}{" "}
-                    customer organisations ·{" "}
-                    {
-                      evaluated.filter((r) =>
-                        ["AT_RISK", "BROKEN", "UNKNOWN"].includes(
-                          r.result.state,
-                        ),
-                      ).length
-                    }{" "}
-                    need attention
-                  </span>
+                  {hiddenHere > 0 && (
+                    <span className="hidden-note">
+                      They sit in support requests you cannot open. Kept alerts
+                      their owners when this work moves.
+                    </span>
+                  )}
+                  {(records.length > 0 || hiddenHere === 0) && (
+                    <span>
+                      {new Set(records.map((r) => r.data.customer.id)).size}{" "}
+                      customer organisations ·{" "}
+                      {
+                        evaluated.filter((r) =>
+                          ["AT_RISK", "BROKEN", "UNKNOWN"].includes(
+                            r.result.state,
+                          ),
+                        ).length
+                      }{" "}
+                      need attention
+                    </span>
+                  )}
                 </div>
               )}
               {tab === "register" && (
@@ -1512,6 +1527,9 @@ function App() {
                             {impact.conflictingCustomers > 0
                               ? ` ${impact.conflictingCustomers} customer ID(s) have conflicting metadata; reconcile them before relying on the totals.`
                               : ""}
+                            {impact.notVisible > 0
+                              ? ` ${impact.notVisible} more ${impact.notVisible === 1 ? "promise depends" : "promises depend"} on this work in support requests you cannot open; Kept alerts their owners when it moves.`
+                              : ""}
                           </p>
                         </div>
                       </div>
@@ -2192,11 +2210,7 @@ function App() {
         </Modal>
       )}
       {modal === "apply-plan" && impact && app && (
-        <Modal
-          title="Apply the planning change"
-          close={close}
-          error={error}
-        >
+        <Modal title="Apply the planning change" close={close} error={error}>
           <p>
             This changes only the browser replay. {impact.affected} promises are
             in scope; {impact.newlyAtRisk} become at risk. Internal owner alerts
@@ -2235,8 +2249,8 @@ function App() {
           {client.isForge ? (
             <>
               <p>
-                Jira administrator permission is required. Configuration and
-                the demo loader use your site permissions.
+                Jira administrator permission is required. Configuration and the
+                demo loader use your site permissions.
               </p>
               <form
                 onSubmit={(e) => {
@@ -2387,9 +2401,7 @@ function App() {
                       );
                     await refresh();
                     close();
-                    setNotice(
-                      "Demo loaded in the selected Jira projects.",
-                    );
+                    setNotice("Demo loaded in the selected Jira projects.");
                   })
                 }
               >
