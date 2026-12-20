@@ -21,17 +21,17 @@ each customer promise all three.
 | Bonus | Best Agents (lead), Best app with Atlassian MCP, Best Teamwork Graph integration |
 | Built with | Forge (Custom UI, resolvers, triggers, KVS custom entities, `graph:connector`, `rovo:agent`, `rovo:skill`, five `action` modules, `rovo:mcp`), Jira Service Management, Jira, Rovo, Teamwork Graph, TypeScript, React, Temporal |
 | Runs on Atlassian | Eligible: no outbound calls and no server of its own, so every record stays on the Atlassian platform |
-| Headline result | On the live site, moving the Atlas 2.8 release date in Jira recorded four owner alerts in Kept 13.0 to 21.3 s later; moving the work to a later release put an internal note mentioning the owner on each customer's request 6 to 7 s later; the Kept agent in Rovo previews that move by name before anyone makes it; 36 of 36 labelled forecast cases |
+| Headline result | On the live site, a work item moved to Done in Jira left its customer promises open and noted their owner on each request; only the promise with recorded delivery became Kept ([replay scored from Jira](docs/REPLAY.md)). Moving the work to a later release put an internal note mentioning the owner on each customer's request 6 to 7 s later; repeated saves and label edits put none. The Kept agent in Rovo previews a release move by name before anyone makes it; 36 of 36 labelled forecast cases |
 
 ## For judges
 
 | Criterion | Where to look |
 |---|---|
-| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/kept/blob/v1.2.0/manifest.yml) (issue panel, global page, two admin pages, triggers on issue, comment, version and sprint events, KVS custom entities, Teamwork Graph connector), [`src/index.ts`](https://github.com/Marc-Dvci/kept/blob/v1.2.0/src/index.ts) resolvers, [`src/forge/`](https://github.com/Marc-Dvci/kept/blob/v1.2.0/src/forge) (access, Jira and JSM, events, storage, graph, demo), [the agent's tools](https://github.com/Marc-Dvci/kept/blob/v1.2.0/src/core/agent.ts), [live run](#run-live), [agent and MCP, live](#the-kept-agent-live) |
-| Design | [See it work](#see-it-work), [the app](https://github.com/Marc-Dvci/kept/blob/v1.2.0/src/frontend/main.tsx) |
+| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/kept/blob/v1.2.1/manifest.yml) (issue panel, global page, two admin pages, triggers on issue, comment, version and sprint events, KVS custom entities, Teamwork Graph connector), [`src/index.ts`](https://github.com/Marc-Dvci/kept/blob/v1.2.1/src/index.ts) resolvers, [`src/forge/`](https://github.com/Marc-Dvci/kept/blob/v1.2.1/src/forge) (access, Jira and JSM, events, storage, graph, demo), [the agent's tools](https://github.com/Marc-Dvci/kept/blob/v1.2.1/src/core/agent.ts), [live run](#run-live), [replay scored from Jira](docs/REPLAY.md), [agent and MCP, live](#the-kept-agent-live) |
+| Design | [See it work](#see-it-work), [the app](https://github.com/Marc-Dvci/kept/blob/v1.2.1/src/frontend/main.tsx) |
 | Potential impact | [The problem](#the-problem): only 13% of customers reported receiving any proactive customer service |
 | Innovation | [How it works](#how-it-works): promises captured from the agent's own words, tied to Jira releases, re-assessed by Jira's own events, and a Rovo agent that previews a release move before it happens |
-| Presentation | [Evidence](#evidence), [claims](#claims), [sources](https://github.com/Marc-Dvci/kept/blob/v1.2.0/docs/SOURCES.md) |
+| Presentation | [Evidence](#evidence), [claims](#claims), [sources](https://github.com/Marc-Dvci/kept/blob/v1.2.1/docs/SOURCES.md) |
 
 ## See it work
 
@@ -56,7 +56,9 @@ same site.
    internal note from Kept that mentions the owner, so Jira notifies them.
 6. Open the work item **Export every workspace, in one file**. Loading the demo puts the Kept panel on every work
    item of both projects, and here it reads "3 customer promises depend on" it.
-7. On a promise, **Record customer delivery**, **Agreed date change** and **Export evidence bundle** complete the
+7. Move **Regional data hosting** to Done in Jira: Kept keeps both of its promises at risk, with "Jira work is
+   done; customer availability still needs evidence", and notes the owner on each request. On a promise,
+   **Record customer delivery**, **Agreed date change** and **Export evidence bundle** complete the
    record. Connect the Teamwork Graph connector in admin.atlassian.com (**Connected apps > Kept > View app
    details > Connections**) and click **Sync demo promises to Teamwork Graph** in **Workspace settings**. **Reset
    the demo** plays the scenario again; promises confirmed from your own requests keep their sources and plans.
@@ -154,6 +156,26 @@ Code computes every proposal, state and alert. There is no model in the decision
 | Browser workflows on the replay, with axe-core accessibility checks | 15 passing | `npm run test:browser` |
 | Type check, production build, Forge manifest validation | clean | `npm run audit` |
 
+### Done in Jira is not delivery, scored from Jira
+
+Production build 4.19.0 on a Forge demo site, 20 December 2026, after **Load the demo**. Every result below is read
+from Jira: Kept's internal notes and the public comments on each support request, and each work item's status. The
+expected result of each step was written down before the run. All nine steps: [docs/REPLAY.md](docs/REPLAY.md).
+
+| Step in Jira | What Jira shows afterwards | Kept |
+|---|---|---|
+| Tom moves ATL-1 to the later Atlas 2.9 | One internal note on each of its 2 requests, mentioning the owner | Both At risk |
+| Tom saves the same release again, then adds a label | No note | Unchanged |
+| Marc moves Atlas 2.8 a week, after Kept's preview counts 1 promise newly at risk | 1 note | That promise At risk |
+| Marc saves Atlas 2.8 with the same date again | No note | Unchanged |
+| Marc moves ATL-2 to Done | One note on each of its 2 requests: "Jira work is done; customer availability still needs evidence" | Both At risk, neither Kept |
+| Marc records Forma's delivery with its evidence link | No note | Forma Kept; Juniper, on the same Done work item, still At risk |
+| Every support request, at the end | One public comment each, the agent's reply; all 5 Kept notes internal | 8 promises, none Kept without recorded delivery |
+
+| ATL-2 is Done; Kept tells the owner on the request | The promise with recorded delivery is Kept; the other stays at risk |
+|---|---|
+| ![An internal note from Kept on SUP-52, mentioning Marc Donovici: the promise to Juniper for 31 December 2026 is now at risk; ATL-2: Jira work is done; customer availability still needs evidence. Below it, the agent's public reply links ATL-2, marked Done](docs/images/done-not-delivered-jira.png) | ![Kept's promise register: Forma's regional hosting on ATL-2 is Kept; Juniper's regional hosting on the same ATL-2 is At risk, because Jira work is done and customer availability still needs evidence](docs/images/done-not-delivered-kept.png) |
+
 ### Run live
 
 Production install on marc-dvci.atlassian.net, 16 November 2026: software project "Atlas" (ATL) and service project
@@ -219,7 +241,7 @@ was asked after Basis's reply was confirmed in the Capture inbox, as in step 3 a
 | A quarter never becomes an exact date | `src/core/capture.ts` | "does not invent an exact quarter date" |
 | A release without a date needs review | `src/core/capture.ts` | "requires a review for a version without a release date" |
 | An edited reply gets a new fingerprint | `src/forge/jira.ts` | "retains current metadata so an edited source has a distinct fingerprint" |
-| Jira Done is not delivery | `src/core/forecast.ts`, `src/core/ledger.ts` | case `done-is-not-delivery`; "requires evidence rather than a Done inference" |
+| Jira Done is not delivery | `src/core/forecast.ts`, `src/core/ledger.ts` | case `done-is-not-delivery`; "requires evidence rather than a Done inference"; live, [docs/REPLAY.md](docs/REPLAY.md) steps 7 and 8 |
 | A release later than the promise means risk | `src/core/forecast.ts` | cases `late-release`, `equal-date` |
 | A release move covers every item that shares it | `src/core/forecast.ts` | "includes every item sharing the changed release and counts stable customer IDs" |
 | Dates end at local midnight across daylight saving | `src/core/forecast.ts` | "uses the end of the local day through daylight-saving transitions" |

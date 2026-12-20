@@ -1,0 +1,255 @@
+{
+ "site": "Forge demo site, Kept production 4.19.0",
+ "date": "2026-12-20",
+ "plan": "expected results written before the run",
+ "steps": [
+  {
+   "step": 1,
+   "title": "Invoice history: work item Done in Jira; one delivery recorded",
+   "expected": {
+    "work": "done",
+    "states": "one Kept (delivery recorded); the other not Kept: Broken if its date has passed, else Needs evidence (amended after run 1)"
+   },
+   "observed": {
+    "work": {
+     "status": "Done",
+     "category": "done",
+     "versions": [
+      "Atlas 2.7"
+     ],
+     "labels": [
+      "kept-demo"
+     ]
+    },
+    "states": {
+     "KPT-ATL-005": "Broken",
+     "KPT-ATL-007": "Kept"
+    },
+    "agreedDates": {
+     "KPT-ATL-005": "2026-12-17",
+     "KPT-ATL-007": "2026-12-21"
+    }
+   },
+   "pass": true,
+   "at": "2026-12-20T10:54:04Z"
+  },
+  {
+   "step": 2,
+   "title": "Tom moves ATL-1 to Atlas 2.9",
+   "expected": {
+    "notes": {
+     "SUP-45": 1,
+     "SUP-46": 1
+    },
+    "states": "At risk"
+   },
+   "observed": {
+    "http": 204,
+    "notes": {
+     "SUP-45": 1,
+     "SUP-46": 1
+    },
+    "internal": [
+     true,
+     true
+    ],
+    "mentions": [
+     1,
+     1
+    ],
+    "states": {
+     "KPT-ATL-001": "At risk",
+     "KPT-ATL-002": "At risk"
+    },
+    "seconds": 29.0
+   },
+   "pass": true,
+   "at": "2026-12-20T10:54:36Z"
+  },
+  {
+   "step": 3,
+   "title": "Tom saves Atlas 2.9 on ATL-1 again",
+   "expected": {
+    "notes": 0
+   },
+   "observed": {
+    "http": 204,
+    "notes": 0,
+    "seconds": 61.5
+   },
+   "pass": true,
+   "at": "2026-12-20T10:55:38Z"
+  },
+  {
+   "step": 4,
+   "title": "Tom adds a label to ATL-1",
+   "expected": {
+    "notes": 0
+   },
+   "observed": {
+    "http": 204,
+    "notes": 0,
+    "seconds": 62.0
+   },
+   "pass": true,
+   "at": "2026-12-20T10:56:41Z"
+  },
+  {
+   "step": 5,
+   "title": "Marc moves Atlas 2.8 from 2026-12-24 to 2026-12-31",
+   "expected": {
+    "notes": "1, as the preview counts, one per request"
+   },
+   "observed": {
+    "http": 200,
+    "preview": 1,
+    "notes": 1,
+    "perRequest": {
+     "SUP-47": 1
+    },
+    "internal": [
+     true
+    ],
+    "seconds": 26.5
+   },
+   "pass": true,
+   "at": "2026-12-20T10:57:15Z"
+  },
+  {
+   "step": 6,
+   "title": "Marc saves Atlas 2.8 with the same date",
+   "expected": {
+    "notes": 0
+   },
+   "observed": {
+    "http": 200,
+    "notes": 0,
+    "seconds": 61.3
+   },
+   "pass": true,
+   "at": "2026-12-20T10:58:16Z"
+  },
+  {
+   "step": 7,
+   "title": "Marc moves ATL-2 to Done",
+   "expected": {
+    "notes": 0,
+    "states": "Needs evidence, none Kept"
+   },
+   "observed": {
+    "http": 204,
+    "notes": 2,
+    "work": {
+     "status": "Done",
+     "category": "done",
+     "versions": [
+      "Atlas 2.8"
+     ],
+     "labels": [
+      "kept-demo"
+     ]
+    },
+    "states": {
+     "KPT-ATL-003": "At risk",
+     "KPT-ATL-008": "At risk"
+    },
+    "seconds": 52.4
+   },
+   "pass": false,
+   "at": "2026-12-20T10:59:13Z"
+  },
+  {
+   "step": 8,
+   "title": "Marc records delivery for Forma",
+   "expected": {
+    "notes": 0,
+    "states": {
+     "KPT-ATL-003": "Kept",
+     "KPT-ATL-008": "not Kept (At risk, work done)"
+    }
+   },
+   "observed": {
+    "notes": 0,
+    "states": {
+     "KPT-ATL-003": "Kept",
+     "KPT-ATL-008": "At risk"
+    },
+    "reasons": {
+     "KPT-ATL-003": [
+      "Customer availability was explicitly recorded on or before the promised date."
+     ],
+     "KPT-ATL-008": [
+      "ATL-2: Jira work is done; customer availability still needs evidence."
+     ]
+    }
+   },
+   "pass": true,
+   "at": "2026-12-20T11:01:02Z"
+  },
+  {
+   "step": 9,
+   "title": "Marc records an agreed date for Meridian: 2027-01-10",
+   "expected": {
+    "notes": 0,
+    "agreedDate": "2027-01-10",
+    "originalDate": "2026-12-24"
+   },
+   "observed": {
+    "notes": 0,
+    "agreedDate": "2027-01-10",
+    "originalDate": "2026-12-24",
+    "state": "On track"
+   },
+   "pass": true,
+   "at": "2026-12-20T11:01:39Z"
+  },
+  {
+   "step": "portal",
+   "title": "What the customer sees on every support request",
+   "expected": {
+    "public": "1 public comment (the agent's reply) on each request",
+    "notes": "all internal"
+   },
+   "observed": {
+    "public": {
+     "SUP-45": [
+      1,
+      1
+     ],
+     "SUP-46": [
+      1,
+      1
+     ],
+     "SUP-47": [
+      1,
+      1
+     ],
+     "SUP-48": [
+      1,
+      1
+     ],
+     "SUP-49": [
+      1,
+      1
+     ],
+     "SUP-50": [
+      1,
+      1
+     ],
+     "SUP-51": [
+      1,
+      1
+     ],
+     "SUP-52": [
+      1,
+      1
+     ]
+    },
+    "kept_notes": 5,
+    "internal": 5
+   },
+   "pass": true,
+   "at": "2026-12-20T11:01:39Z"
+  }
+ ]
+}
